@@ -2,157 +2,203 @@
 
 ## Goal and principles
 
-- Create `doop` as the complete successor to `sigma`'s NIGHTSHIFT Design Engineer role.
-- End with exactly one active design owner; `sigma` is archived, not hard-deleted.
-- Verify Doop first, then switch routing, then archive Sigma; every stage is reversible.
-- Do not change other Agents' lanes; update only design-owner references and Doop capabilities.
+- Create `doop` as the full successor to `sigma`'s NIGHTSHIFT Design Engineer role.
+- End with one active design owner; `sigma` is archived, not hard-deleted.
+- Verify before routing, cut over cleanly, then archive Sigma; keep rollback available.
+- Commands use `multica` from `PATH` and work on Windows, macOS, and Linux. Examples marked bash/POSIX apply to macOS, Linux, WSL, or Git Bash; PowerShell equivalents are shown where shell syntax differs.
+- An Operator may approve a **staged cutover** (role cutover before all MCP capabilities exist). In staged mode, full parity is not claimed until D1–D7 pass; archived Sigma stays recoverable and Doop-canvas tasks block until the Doop MCP is connected.
 
 ## Prepare the migration branch
 
-Start a migration branch containing `agents/doop.md`, the two Doop Skills, and `doop/`. Do not switch active references or delete `agents/sigma.md` until the cutover step. Create the Agent from the branch's `agents/doop.md`.
+Create a working branch containing `agents/doop.md`, `skills/doop-canvas`, `skills/doop-tokens`, and `doop/`. Keep active references unchanged until the cutover step.
 
 ## 0. Read-only snapshot
 
-Save these outputs outside Git; record operator, time, and Workspace:
+Choose a protected directory outside Git and save outputs there. `SNAP` is an environment variable pointing to that directory.
 
-```powershell
-$m = "C:\Users\BY9700\.multica\bin\multica.exe"
-$snap = "<protected-snapshot-dir-outside-git>"
-New-Item -ItemType Directory -Force -Path $snap | Out-Null
-& $m workspace list --output json | Out-File -Encoding utf8 "$snap\workspace.json"
-& $m agent list --output json | Out-File -Encoding utf8 "$snap\agents.json"
-& $m agent get <sigma-agent-id> --output json | Out-File -Encoding utf8 "$snap\sigma-agent.json"
-& $m agent skills list <sigma-agent-id> --output json | Out-File -Encoding utf8 "$snap\sigma-skills.json"
-& $m agent mcp list <sigma-agent-id> --output json | Out-File -Encoding utf8 "$snap\sigma-mcp.json"
-& $m workspace mcp list --output json | Out-File -Encoding utf8 "$snap\workspace-mcp.json"
-& $m squad get <NIGHTSHIFT-squad-id> --output json | Out-File -Encoding utf8 "$snap\squad.json"
-& $m squad member list <NIGHTSHIFT-squad-id> --output json | Out-File -Encoding utf8 "$snap\squad-members.json"
-& $m autopilot list --output json | Out-File -Encoding utf8 "$snap\autopilots.json"
-& $m issue list --assignee-id <sigma-agent-id> --limit 100 --output json | Out-File -Encoding utf8 "$snap\sigma-issues.json"
+**bash / zsh (macOS, Linux, WSL, Git Bash):**
+
+```bash
+SNAP="${SNAP:-$HOME/doop-migration-snapshot}"
+mkdir -p "$SNAP"
+multica workspace list --output json > "$SNAP/workspace.json"
+multica agent list --output json > "$SNAP/agents.json"
+multica agent get <sigma-agent-id> --output json > "$SNAP/sigma-agent.json"
+multica agent skills list <sigma-agent-id> --output json > "$SNAP/sigma-skills.json"
+multica agent mcp list <sigma-agent-id> --output json > "$SNAP/sigma-mcp.json"
+multica workspace mcp list --output json > "$SNAP/workspace-mcp.json"
+multica squad get <NIGHTSHIFT-squad-id> --output json > "$SNAP/squad.json"
+multica squad member list <NIGHTSHIFT-squad-id> --output json > "$SNAP/squad-members.json"
+multica autopilot list --output json > "$SNAP/autopilots.json"
+multica issue list --assignee-id <sigma-agent-id> --limit 100 --output json > "$SNAP/sigma-issues.json"
 ```
 
-Gate: confirm the Workspace, Sigma Agent ID, and NIGHTSHIFT squad ID; recheck Sigma has no active Issue/Autopilot; back up the current repo and active Sigma references; approve the data boundary and Doop origin.
+**PowerShell:**
+
+```powershell
+$env:SNAP = "$HOME\doop-migration-snapshot"
+New-Item -ItemType Directory -Force -Path $env:SNAP | Out-Null
+multica workspace list --output json | Out-File -Encoding utf8 "$env:SNAP\workspace.json"
+multica agent list --output json | Out-File -Encoding utf8 "$env:SNAP\agents.json"
+multica agent get <sigma-agent-id> --output json | Out-File -Encoding utf8 "$env:SNAP\sigma-agent.json"
+multica agent skills list <sigma-agent-id> --output json | Out-File -Encoding utf8 "$env:SNAP\sigma-skills.json"
+multica agent mcp list <sigma-agent-id> --output json | Out-File -Encoding utf8 "$env:SNAP\sigma-mcp.json"
+multica workspace mcp list --output json | Out-File -Encoding utf8 "$env:SNAP\workspace-mcp.json"
+multica squad get <NIGHTSHIFT-squad-id> --output json | Out-File -Encoding utf8 "$env:SNAP\squad.json"
+multica squad member list <NIGHTSHIFT-squad-id> --output json | Out-File -Encoding utf8 "$env:SNAP\squad-members.json"
+multica autopilot list --output json | Out-File -Encoding utf8 "$env:SNAP\autopilots.json"
+multica issue list --assignee-id <sigma-agent-id> --limit 100 --output json | Out-File -Encoding utf8 "$env:SNAP\sigma-issues.json"
+```
+
+Gate: confirm Workspace/Agent/Squad IDs; confirm Sigma owns no active Issue or Autopilot, or complete/reassign them; back up the current repository state; approve the data boundary and Doop origin.
 
 ## 1. Prepare Doop and Workspace MCP
 
 1. Deploy a pinned Doop commit behind HTTPS with real PostgreSQL; verify `/healthz`, `/healthz/renderer`, and `/healthz/store`.
 2. Create a dedicated Doop service account and Agent Key; store the key in a protected secret store.
-3. Create a protected single-server config from `doop/mcp/doop.mcp.json.example` containing `"type": "http"`, `"url"`, and `"headers"`, then register:
+3. Create a protected single-server config from `doop/mcp/doop.mcp.json.example` containing `"type": "http"`, `"url"`, and `"headers"`. Register it:
 
-   ```powershell
-   & $m workspace mcp add doop --server-config-file <protected-doop.mcp.json>
-   & $m workspace mcp list --output json
+   ```bash
+   multica workspace mcp add doop --server-config-file <protected-doop.mcp.json>
+   multica workspace mcp list --output json
    ```
 
-4. Provision/confirm GitHub, Playwright/browser, and Context7 in Workspace MCP Library. The live library was empty at design time.
+   For stdin, use `cat <file> | multica workspace mcp add doop --server-config-stdin` on POSIX or `Get-Content <file> -Raw | multica workspace mcp add doop --server-config-stdin` in PowerShell.
+
+4. Confirm or provision GitHub, Playwright/browser, and Context7 in Workspace MCP Library; do not assume they already exist.
 5. Create a staging Doop canvas with synthetic non-sensitive data only.
 
 ## 2. Import the two new Skills
 
-Archive `skills/doop-canvas` and `skills/doop-tokens` as `.skill`/`.zip` with `SKILL.md` at the archive root, then:
+Archive each skill directory as `.skill`/`.zip` with `SKILL.md` at the archive root, then:
 
-```powershell
-& $m skill import --file <doop-canvas.zip> --output json
-& $m skill import --file <doop-tokens.zip> --output json
-& $m skill list --output json
+```bash
+multica skill import --file <doop-canvas.zip> --output json
+multica skill import --file <doop-tokens.zip> --output json
+multica skill list --output json
 ```
 
 Keep the six existing reusable Skills unchanged.
 
-## 3. Create `doop` (do not change NIGHTSHIFT routing yet)
+## 3. Create `doop`
 
-`multica agent copy` copies Runtime/instructions (overridable)/workspace Skills/concurrency/invocation permission, but never secrets or machine-local config. Sigma had no MCP bindings, so bindings are explicit below. `agent copy` also copies conversation starters and avatar; inspect/update any Sigma-branded starters in the UI.
+`multica agent copy` copies Runtime, instructions (overridable), workspace Skills, concurrency, and invocation permission. It never copies secrets or machine-local config. It also copies conversation starters and avatar; inspect and update any Sigma-branded starters in Multica UI.
+
+Assemble `agents/doop.md`'s `## System instructions` plus `agents/_shared-protocol.md`:
+
+**bash / zsh:**
+
+```bash
+INSTRUCTIONS="$(sed -n '/^## System instructions/,$p' agents/doop.md)
+
+---
+
+$(cat agents/_shared-protocol.md)"
+
+multica agent copy <sigma-agent-id> \
+  --name doop \
+  --description "Design engineer of NIGHTSHIFT. Owns the design system end to end — tokens, reusable components, Storybook, and the live Doop canvas — with accessibility built into the system and opinions backed by evidence or priced as taste." \
+  --instructions "$INSTRUCTIONS" \
+  --output json
+```
+
+**PowerShell:**
 
 ```powershell
-$source = Get-Content agents/doop.md -Raw
-$body = ($source -replace '(?s)^.*?(?=## System instructions)', '').Trim()
-$shared = (Get-Content agents/_shared-protocol.md -Raw).Trim()
-$instructions = $body + "`n`n---`n`n" + $shared
+$body = (Get-Content agents/doop.md -Raw) -replace '(?s)^.*?(?=## System instructions)', ''
+$shared = Get-Content agents/_shared-protocol.md -Raw
+$instructions = $body.Trim() + "`n`n---`n`n" + $shared.Trim()
 
-& $m agent copy <sigma-agent-id> `
+multica agent copy <sigma-agent-id> `
   --name doop `
   --description "Design engineer of NIGHTSHIFT. Owns the design system end to end — tokens, reusable components, Storybook, and the live Doop canvas — with accessibility built into the system and opinions backed by evidence or priced as taste." `
   --instructions $instructions `
   --output json
 ```
 
-If the command line is too long, paste the same sections in Multica UI. Find `doop-agent-id` with `multica agent list --output json`.
+If command-line length is limited, paste the same sections in Multica UI. Get the new ID with `multica agent list --output json`.
 
 ### 3.1 Eight Skills
 
-```powershell
-& $m agent skills add <doop-agent-id> --skill-ids <doop-canvas-id>,<doop-tokens-id> --output json
-& $m agent skills list <doop-agent-id> --output json
+```bash
+multica agent skills add <doop-agent-id> --skill-ids <doop-canvas-id>,<doop-tokens-id> --output json
+multica agent skills list <doop-agent-id> --output json
 ```
 
 Required set: `frontend-design`, `design-tokens`, `component-standards`, `a11y-audit`, `critique-protocol`, `asd-ste100`, `doop-canvas`, `doop-tokens`.
 
 ### 3.2 Four MCPs
 
-```powershell
-& $m agent mcp add <doop-agent-id> <doop-mcp-server-id>
-& $m agent mcp add <doop-agent-id> <github-mcp-server-id>
-& $m agent mcp add <doop-agent-id> <playwright-mcp-server-id>
-& $m agent mcp add <doop-agent-id> <context7-mcp-server-id>
-& $m agent mcp list <doop-agent-id> --output json
+```bash
+multica agent mcp add <doop-agent-id> <doop-mcp-server-id>
+multica agent mcp add <doop-agent-id> <github-mcp-server-id>
+multica agent mcp add <doop-agent-id> <playwright-mcp-server-id>
+multica agent mcp add <doop-agent-id> <context7-mcp-server-id>
+multica agent mcp list <doop-agent-id> --output json
 ```
 
-All four must exist and be enabled; do not bind Figma. If any is unavailable, record the gap and do not claim full parity.
+Do not bind Figma to `doop`. If a helper MCP is unavailable, record the gap and do not claim full parity.
 
-### 3.3 Verify before cutover
+### 3.3 Verify
 
-Check Agent details, eight Skills, four MCPs, then run D1–D7 in `doop/acceptance-tests.md` with staging data. D8 runs after routing cutover.
+Check Agent details, eight Skills, and four MCPs. Run D1–D7 directly against `doop` when all capabilities are present.
 
-## 4. Switch NIGHTSHIFT membership and routing
+## 4. Cut over NIGHTSHIFT routing
+
+### Standard mode
 
 Run only after D1–D7 pass.
 
-```powershell
-& $m squad member add <NIGHTSHIFT-squad-id> `
-  --member-id <doop-agent-id> --type agent `
-  --role "Design engineering (Doop canvas), design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" `
+### Operator-approved staged mode
+
+When the Operator explicitly chooses role cutover before all MCP capabilities are ready, D8 plus the enabled Doop connection may pass before D1–D7. Archive Sigma remains recoverable; Doop-specific tasks that need a missing MCP must report Blocked; full parity stays pending until D1–D7 pass.
+
+### Membership and instructions
+
+```bash
+multica squad member add <NIGHTSHIFT-squad-id> \
+  --member-id <doop-agent-id> --type agent \
+  --role "Design engineering (Doop canvas), design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" \
   --output json
 ```
 
-Read Squad Instructions, replace `@sigma` with `@doop`, keep all other routing/split/gates unchanged, then update:
+Read Squad Instructions with `multica squad get <NIGHTSHIFT-squad-id> --output json`, replace `@sigma` with `@doop`, keep all other routing/split/gates unchanged, then update through Multica UI or:
 
-```powershell
-$s = & $m squad get <NIGHTSHIFT-squad-id> --output json | ConvertFrom-Json
-$new = $s.instructions.Replace('@sigma', '@doop')
-& $m squad update <NIGHTSHIFT-squad-id> --instructions $new --output json
-& $m squad get <NIGHTSHIFT-squad-id> --output json
+```bash
+multica squad update <NIGHTSHIFT-squad-id> --instructions "<updated-instructions>" --output json
+multica squad get <NIGHTSHIFT-squad-id> --output json
 ```
 
-Run D8: assign a design-system Issue to NIGHTSHIFT, confirm `@trigger` names `@doop` (not `@sigma`) and `doop` reports back. Then remove and archive Sigma:
+Run D8: assign a design-system Issue to NIGHTSHIFT, confirm `@trigger` names `@doop` (not `@sigma`), and `doop` reports back. Then:
 
-```powershell
-& $m squad member remove <NIGHTSHIFT-squad-id> --member-id <sigma-agent-id> --type agent --output json
-& $m agent archive <sigma-agent-id> --output json
-& $m agent list --output json
+```bash
+multica squad member remove <NIGHTSHIFT-squad-id> --member-id <sigma-agent-id> --type agent --output json
+multica agent archive <sigma-agent-id> --output json
+multica agent list --output json
 ```
 
 ## 5. Update active repository files
 
 Apply `doop/existing-file-changes.md` in the same change window. If live cutover or rollback fails, revert or do not merge the PR so routing and source of truth do not diverge.
 
-```powershell
-rg -n -i "\bsigma\b" agents README.md acceptance-tests.md skills
+```bash
+rg -n -i '\bsigma\b|@sigma' agents README.md acceptance-tests.md skills
 ```
 
-Remaining matches must be clearly historical/ migration references, never active routing or role instructions.
+Remaining matches must be clearly historical/migration references, never active routing or role instructions.
 
 ## 6. Production canary and closeout
 
-1. Run one controlled real design task through NIGHTSHIFT → @trigger → @doop → handoff to @palette → Doop design QA → report.
+1. Run one controlled real design task through NIGHTSHIFT → `@trigger` → `@doop` → handoff to `@palette` → Doop design QA → report.
 2. Confirm `palette` consumes Doop links/PDF without receiving Doop's write key.
 3. Check monitoring, limits, auth errors, renderer health, backups, and public-URL handling.
-4. Keep archived Sigma recoverable during observation; remove `agents/sigma.md` from the active tree in the migration commit (git history retains it).
+4. Keep archived Sigma recoverable during observation; `agents/sigma.md` is removed from the active tree in the migration commit and retained in Git history.
 
 ## 7. Rollback
 
 ### Before routing switch
 
-Leave NIGHTSHIFT unchanged; remove/disable any Doop MCP binding and revoke its key if created; archive unused `doop`.
+Leave NIGHTSHIFT unchanged; disable/remove any Doop MCP binding and revoke its key if created; archive unused `doop`.
 
 ### After switch, before archive
 
@@ -160,9 +206,9 @@ Remove `doop` from NIGHTSHIFT; change Squad Instructions back to `@sigma`; confi
 
 ### After archive
 
-```powershell
-& $m agent restore <sigma-agent-id> --output json
-& $m squad member add <NIGHTSHIFT-squad-id> --member-id <sigma-agent-id> --type agent --role "Design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" --output json
+```bash
+multica agent restore <sigma-agent-id> --output json
+multica squad member add <NIGHTSHIFT-squad-id> --member-id <sigma-agent-id> --type agent --role "Design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" --output json
 ```
 
-Change Squad Instructions `@doop` → `@sigma`, remove `doop` from the squad, revert/close the migration branch, disable Doop MCP and revoke its key. Keep `doop` archived/unassigned; Multica history remains.
+Change Squad Instructions `@doop` → `@sigma`, remove `doop` from NIGHTSHIFT, revert/close the migration branch, disable Doop MCP and revoke its key. Keep `doop` archived/unassigned; Multica history remains.

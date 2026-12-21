@@ -74,9 +74,9 @@ Prefix test issues with `[TEST]` and close them after; they're probes, not work.
 
 Run `doop/acceptance-tests.md` when migrating the design engineer seat from Sigma to Doop:
 
-- **D1–D7:** create `doop`, verify the 8 Skills and 4 MCP bindings, Doop canvas operations, token governance, review feedback, export/public-URL boundaries, and full Sigma role continuity.
+- **D1–D7 (full parity):** create `doop`, verify the 8 Skills and 4 MCP bindings, Doop canvas operations, token governance, review feedback, export/public-URL boundaries, full Sigma role continuity, and successful receipts from GitHub, Playwright/browser, and Context7.
 - **D8 (after routing cutover):** assign a design-system/UX/components issue to **NIGHTSHIFT** and verify `@trigger` routes it to `@doop` (not `@sigma`), `doop` reports back to the thread, and `@trigger` owns the next hop.
-- `sigma` may be archived only after D1–D8 pass and the active repository files are migrated per `doop/existing-file-changes.md`.
+- Under the standard path, archive `sigma` only after D1–D8 pass and active files are migrated. Under an Operator-approved staged cutover, D8 may permit role cutover and Sigma archival while D1–D7 remain pending; keep archived Sigma recoverable and do not claim full parity until D1–D7 pass.
 
 ---
 

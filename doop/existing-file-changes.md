@@ -101,7 +101,7 @@ Add a new top `## [Unreleased]` entry; do not alter history:
 
 ## 4. Verify
 
-```powershell
+```bash
 rg -n -i "\bsigma\b|@sigma" agents README.md skills acceptance-tests.md
 ```
 

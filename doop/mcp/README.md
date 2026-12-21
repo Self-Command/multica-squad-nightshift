@@ -16,21 +16,23 @@
 2. Copy `doop.mcp.json.example` to a protected file outside Git and replace the origin/key. Never paste the key into command-line inline JSON, Issues, chat, or logs.
 3. Register the Workspace MCP:
 
-   ```powershell
+   ```bash
    multica workspace mcp add doop --server-config-file <protected-doop.mcp.json>
-   # or:
-   Get-Content <protected-doop.mcp.json> -Raw | multica workspace mcp add doop --server-config-stdin
+   # or, on POSIX shells:
+   cat <protected-doop.mcp.json> | multica workspace mcp add doop --server-config-stdin
+   # PowerShell stdin equivalent:
+   # Get-Content <protected-doop.mcp.json> -Raw | multica workspace mcp add doop --server-config-stdin
    multica workspace mcp list --output json
    ```
 
 4. Bind to the `doop` Agent:
 
-   ```powershell
+   ```bash
    multica agent mcp add <doop-agent-id> <doop-mcp-server-id>
    multica agent mcp list <doop-agent-id> --output json
    ```
 
-5. Also provision and bind GitHub, Playwright/browser, and Context7. They preserve Sigma's code/Storybook/browser-QA/UI-doc duties; the live Workspace MCP Library and Sigma bindings were empty, so each must be created before claiming full parity.
+5. Also confirm or provision and bind GitHub, Playwright/browser, and Context7. They preserve Sigma's code/Storybook/browser-QA/UI-doc duties; create or update any missing Workspace entry before claiming full parity.
 6. Least privilege for helper MCPs:
    - GitHub: target repositories only, contents/PR permissions needed to branch/open a PR; no merge, admin, or org-wide rights;
    - Playwright/browser: isolated browser profile; no production admin cookies, cloud keys, or database credentials;

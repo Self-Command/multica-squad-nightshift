@@ -10,7 +10,7 @@ This skill is used by NIGHTSHIFT's `doop` Agent. It splits responsibility with t
 - `design-tokens`: define and govern the code-side token system, three tiers, naming, DTCG file, general sync rules, and system governance;
 - `doop-tokens`: deterministically project the repository source of truth to Doop, manage Doop-specific themes, aliases, MCP/CLI, and drift.
 
-Doop tokens are never the code-side source of truth. Define or change the token system under `design-tokens`, then sync the approved result to Doop. The Figma section of `design-tokens` is general reference only; this workflow never calls Figma.
+Doop tokens are never the code-side source of truth. Define or change the token system under `design-tokens`, then sync the approved result to Doop. The Figma section of `design-tokens` is general reference only; the `doop` seat never calls Figma, and other roles' legacy Figma configuration is outside this workflow.
 
 ## Verified Doop token model
 
