@@ -3,6 +3,25 @@
 All notable changes to the NIGHTSHIFT pack are documented here. The pack versions like code because it is code — instructions included.
 Format: Keep a Changelog.
 
+## [Unreleased]
+
+### Added
+- **Doop Design Engineer replaces Sigma.** `agents/doop.md` keeps Sigma's design-engineering lane — design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility, critique, and design-to-code handoff — and adds the live Doop canvas.
+- **Two Doop-specific Skills:** `doop-canvas` and `doop-tokens`, added alongside the six existing reusable Skills attached to the design seat.
+- **Doop operations pack:** `doop/` contains the MCP template/guide, environment example, migration runbook, operator guide, D1–D8 acceptance tests, and the active-file change list.
+
+### Changed
+- NIGHTSHIFT roster, Squad member/role, routing map (`design system/UX/components → @doop`), design-first sequencing (`@doop before @palette`), Skills/MCP matrix, and active handoffs now name Doop instead of Sigma.
+- The active design canvas is Doop; Figma is not bound to the design seat. Reused `design-tokens` guidance keeps only its general Token methodology; Doop is the active visual target.
+- The design seat's required MCP capabilities are Doop, GitHub, Playwright/browser, and Context7. Existing six Skills are reused; do not duplicate them.
+- Active-file migration removes `agents/sigma.md` from the working tree; history remains in git.
+
+### Removed
+- Sigma from the active NIGHTSHIFT roster, routing map, and handoff references; Multica archives Sigma rather than hard-deleting it, preserving history and rollback.
+
+### Security
+- No Doop credentials are committed. `/i/<frameId>.png|jpg`, `/a/<assetId>.<ext>`, and PNG/JPG `export_frame` are unauthenticated public URLs; private network/zero-trust or explicit risk acceptance is a go-live gate. PDF is returned as an embedded file.
+
 ## [2.2.0] - 2026-09-07
 
 Two operating fixes on top of 2.1.0: the merge button is the Operator's alone, and the squad now runs exactly the flow Multica documents for squads.

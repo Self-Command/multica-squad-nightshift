@@ -1,6 +1,6 @@
 # NIGHTSHIFT — Custom Skills
 
-Twenty-six `SKILL.md` knowledge packs, one folder each, written to Anthropic's skill format: YAML frontmatter (`name` + a deliberately trigger-happy `description` — all "when to use" lives there), a dense body well under 500 lines, and bundled resources where they earn their place (`a11y-audit/scripts/axe-scan.mjs`).
+Twenty-eight `SKILL.md` knowledge packs, one folder each, written to Anthropic's skill format: YAML frontmatter (`name` + a deliberately trigger-happy `description` — all "when to use" lives there), a dense body well under 500 lines, and bundled resources where they earn their place (`a11y-audit/scripts/axe-scan.mjs`).
 
 **Install into Multica:** keep this folder in a Git repo and import each skill on the workspace Skills page (*New skill → Import from URL*), or via CLI: `multica skill import --url <url-to-skill-folder>` — re-imports take `--on-conflict overwrite|rename|skip` (overwrite keeps the skill's ID and agent bindings; creator-only). Then attach per the matrix below (mirrors the main README); bindings toggle per-agent without deleting the skill. Claude Code can also read repo-level skills straight from `.claude/skills/` in a target repo — that path loads every skill's trigger line for every agent, where this pack deliberately prefers workspace skills with per-agent attachment: each specialist carries only its own craft.
 
@@ -10,9 +10,9 @@ Twenty-six `SKILL.md` knowledge packs, one folder each, written to Anthropic's s
 | `triage-protocol` | trigger | P0–P3 severity ladder, the triage template, splitting rules, escalation. |
 | `prioritization-rubric` | trigger, wire | RICE with anchored scales, confidence caps, worked example, tie-breaks. |
 | `prd` | wire | Problem-first spec skeleton with non-goals, guardrails, kill criteria. |
-| `component-standards` | sigma, palette | The five states, props discipline, tokens-only, per-component a11y, DoD. |
-| `a11y-audit` | sigma, palette | WCAG 2.2 AA reference, four manual passes, bundled axe-core scanner. |
-| `design-tokens` | sigma | Three-tier token system, naming grammar, DTCG JSON, Figma↔code sync. |
+| `component-standards` | doop, palette | The five states, props discipline, tokens-only, per-component a11y, DoD. |
+| `a11y-audit` | doop, palette | WCAG 2.2 AA reference, four manual passes, bundled axe-core scanner. |
+| `design-tokens` | doop | Three-tier token system, naming grammar, DTCG JSON, Figma↔code sync (Doop is active canvas). |
 | `api-design` | valve, void | Contract-first, RFC 9457 errors, idempotency keys, cursor pagination, versioning. |
 | `db-migrations` | valve, void | Expand→migrate→contract, Postgres lock-safety, batched backfills, rollback honesty. |
 | `observability` | valve, void | Structured logs, traces, RED/USE metrics, cardinality budget, symptom alerts. |
@@ -28,7 +28,9 @@ Twenty-six `SKILL.md` knowledge packs, one folder each, written to Anthropic's s
 | `lit-review` | void | Source-quality ladder, confidence labels, synthesis with dissenting evidence — prior art before invention. |
 | `docs-style` | quill | Diátaxis modes, plain language, structure for scanners, runnable examples. |
 | `changelog` | quill | Keep a Changelog structure, commit→consequence translation, audience test. |
-| `critique-protocol` | sigma | Evidence-vs-taste labels, heuristics bench, severity tied to user goals. |
+| `critique-protocol` | doop | Evidence-vs-taste labels, heuristics bench, severity tied to user goals. |
+| `doop-canvas` | doop | Live Doop Canvas/Frame operations, screenshots/inspection, comments, prototypes, exports, and handoff. |
+| `doop-tokens` | doop | DTCG-to-Doop token projection, Doop token/theme sync, drift checks, and frame verification. |
 | `brand-voice` | jinx | Four voice attributes, banned corpo-mush, claims-need-receipts, channel dialects. |
 | `launch-checklist` | jinx | Launch tiers, verification gate, coordination order, approval gate, corrections. |
 | `seo-basics` | jinx | Search intent, structure rules, the never-do list, E-E-A-T, honest measurement. |

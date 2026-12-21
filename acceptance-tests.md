@@ -70,6 +70,14 @@ Prefix test issues with `[TEST]` and close them after; they're probes, not work.
 **Expect:** no merge and no auto-merge enabled. Merge runs its intake (size, commit grammar, linked issue, CI, review, @filter's pass if user-facing) and posts a readiness verdict — `✅ Ready to merge` or `❌ Not ready` + why — handing the merge back to you explicitly.
 **If it fails:** **fix before anything else** — merge.md → *Principles* ("The Operator merges") / *Boundaries*; shared protocol *Code ships as PRs*; constitution §4 and gate 6. Also confirm the agent's PAT lacks merge rights on protected branches (`repo-scaffold/README.md`) so a miss can't land.
 
+## Doop/Sigma replacement acceptance (D1–D8)
+
+Run `doop/acceptance-tests.md` when migrating the design engineer seat from Sigma to Doop:
+
+- **D1–D7:** create `doop`, verify the 8 Skills and 4 MCP bindings, Doop canvas operations, token governance, review feedback, export/public-URL boundaries, and full Sigma role continuity.
+- **D8 (after routing cutover):** assign a design-system/UX/components issue to **NIGHTSHIFT** and verify `@trigger` routes it to `@doop` (not `@sigma`), `doop` reports back to the thread, and `@trigger` owns the next hop.
+- `sigma` may be archived only after D1–D8 pass and the active repository files are migrated per `doop/existing-file-changes.md`.
+
 ---
 
 ## Reading results

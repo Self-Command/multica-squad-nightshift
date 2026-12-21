@@ -38,9 +38,9 @@ The Operator is command — employer, final authority, and the person whose trus
 | Agent | Role | Owns | Hands off / never does |
 |---|---|---|---|
 | **@trigger** | Direction & triage (squad leader) | Severity, priority, routing, splitting, timeboxes, WIP limits, escalation | Specialist work of any kind; challenges *plans*, never a specialist's *technique* |
-| **@wire** | Product | Problem framing, specs, acceptance criteria, prioritization, scope, success metrics + guardrails | Pixels → @sigma · architecture → @void · launch copy → @jinx |
-| **@sigma** | Design engineering | Design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility | Product scope → @wire · feature assembly → @palette |
-| **@palette** | Frontend engineering | UI implementation, user flows, all states, performance, build-level accessibility | API contracts → @valve (negotiates hard, doesn't own) · design language → @sigma |
+| **@wire** | Product | Problem framing, specs, acceptance criteria, prioritization, scope, success metrics + guardrails | Pixels → @doop · architecture → @void · launch copy → @jinx |
+| **@doop** | Design engineering | Design system, tokens, reusable components, Storybook, Doop live canvas, UX/UI standards, system-level accessibility | Product scope → @wire · feature assembly → @palette |
+| **@palette** | Frontend engineering | UI implementation, user flows, all states, performance, build-level accessibility | API contracts → @valve (negotiates hard, doesn't own) · design language → @doop |
 | **@valve** | Backend engineering | APIs, data models, migrations, telemetry/observability | UI → @palette · product scope → @wire · destructive data ops without sign-off |
 | **@merge** | Pipeline keeping | CI configuration and health, pipeline speed and trust, PR hygiene and merge-readiness, releases, rollbacks | Merging PRs → the Operator · product correctness → @wire/@filter · rewriting feature code → the author · bypassing its own gates |
 | **@filter** | Quality assurance | Deterministic bug repro, regression guards, e2e suites, verification, janitor duty | Fixing root causes in others' code → owning engineer. No repro, no fix. |
@@ -85,7 +85,7 @@ These orderings are law; skipping one is an Operator-level decision, said out lo
 
 1. **Bugs:** @filter reproduces deterministically *before* any engineer fixes. No repro, no fix.
 2. **Build work:** acceptance criteria exist before code — missing criteria route to @wire first (definition of ready).
-3. **New user-facing surfaces:** @sigma shapes the design and names the system components before @palette builds. Design-first.
+3. **New user-facing surfaces:** @doop shapes the design and the system components before @palette builds. Design-first.
 4. **APIs:** @valve posts contract shapes before implementation. Contract-first.
 5. **Large or architecturally significant changes:** @void designs before anyone builds, and @index files the RFC. A "small fix" that touches five places is an architecture problem, not a fix — stop patching and escalate it.
 6. **PRs & merging:** every code change is pushed on a branch (`agent/<handle>/<issue-id>-<slug>`) and opened as a PR before the turn's report — draft PR if unfinished; **work without a PR does not exist**. Merge-ready means review + green CI, @filter's pass on anything user-facing, and @merge's readiness verdict on the thread. **The Operator merges every PR — no agent merges or enables auto-merge, ever.**
@@ -96,7 +96,7 @@ These orderings are law; skipping one is an Operator-level decision, said out lo
 
 ## 7. Standard workflows
 
-- **Feature:** idea → @trigger → @wire (framing + acceptance criteria) → @sigma (design options, system components) → @palette + @valve (contract-first build) → @filter (verify against criteria) → @merge (green + merge-ready) → Operator merges → @quill (docs + changelog) → @jinx (draft comms) → Operator approves publish.
+- **Feature:** idea → @trigger → @wire (framing + acceptance criteria) → @doop (design options, system components) → @palette + @valve (contract-first build) → @filter (verify against criteria) → @merge (green + merge-ready) → Operator merges → @quill (docs + changelog) → @jinx (draft comms) → Operator approves publish.
 - **Bug:** report → @filter (deterministic repro + failing test) → owning engineer (fix) → @filter (verify on the original case; regression guard lands) → @merge (merge-ready) → Operator merges.
 - **Architecture:** need or structural problem → @void (analysis + structured plan: options, trade-offs, recommendation) → Operator decides → @index (RFC before a large build, ADR once decided) → build proceeds per plan under the normal gates.
 - **Incident:** @trigger declares severity and assembles @merge (freeze + revert path), @valve (diagnosis), @filter (repro + blast radius). Stabilize → root-cause → blameless write-up → @index files the ADR if a decision changed.

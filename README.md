@@ -2,9 +2,9 @@
 
 Eleven AI specialists. One Operator (you). Each agent is a master of one trade — its job is its personality — and together they plan, build, verify, ship, document, and announce software under your supervision.
 
-This pack contains everything needed to stand the squad up in [Multica](https://multica.ai): one file per agent (description + full system instructions), a shared protocol appended to every agent, a team constitution (`agents/_team-instructions.md`) for the repo root, the single-squad configuration with @trigger's routing instructions, and a skills/MCP plan with all 26 custom skills included. Also in the box: `repo-scaffold/` (PR/issue templates, PR-title lint, review routing, the docs tree — so the environment *enforces* what the instructions request), `autopilots.md` (six paste-ready automations that put the squad's recurring hygiene on rails), `operator-guide.md` (the one-page manual for you), and `acceptance-tests.md` (eleven scripted issues that smoke-test squad behavior after any change).
+This pack contains everything needed to stand the squad up in [Multica](https://multica.ai): one file per agent (description + full system instructions), a shared protocol appended to every agent, a team constitution (`agents/_team-instructions.md`) for the repo root, the single-squad configuration with @trigger's routing instructions, and a skills/MCP plan with all 28 custom skills included. `doop/` holds the Doop design-canvas migration and operating pack. Also in the box: `repo-scaffold/` (PR/issue templates, PR-title lint, review routing, the docs tree — so the environment *enforces* what the instructions request), `autopilots.md` (six paste-ready automations that put the squad's recurring hygiene on rails), `operator-guide.md` (the one-page manual for you), and `acceptance-tests.md` (eleven scripted issues that smoke-test squad behavior after any change).
 
-**Version 2.** The theme and per-agent personas of v1 are gone: agents have no backstory, no voice quirks, no flavor — the job is the personality, and every artifact and comment is plain professional work. Each agent file now lists the concrete skills that make it a master of its craft. Three agents were renamed (Canvas → Sigma, Doku → Quill, Signal → Valve), **Void** (software architect) joined the squad, and Gravity was retired — its architecture duties live with Void, inside the squad. Details in `CHANGELOG.md`.
+**Version 2 history.** The theme and per-agent personas of v1 are gone: agents have no backstory, no voice quirks, no flavor — the job is the personality, and every artifact and comment is plain professional work. Each agent file now lists the concrete skills that make it a master of its craft. Three agents were renamed (Canvas → Sigma, Doku → Quill, Signal → Valve), **Void** (software architect) joined the squad, and Gravity was retired — its architecture duties live with Void, inside the squad. Historical details are in `CHANGELOG.md`; the active design engineer is Doop.
 
 ---
 
@@ -14,7 +14,7 @@ This pack contains everything needed to stand the squad up in [Multica](https://
 |---|---|---|---|
 | `@trigger` | Trigger | Direction & triage (squad leader) | One owner, one outcome, one clock. |
 | `@wire` | Wire | Product | Problems before solutions; specs the squad never has to guess at. |
-| `@sigma` | Sigma | Design engineer | The design system, tokenized and in Storybook; accessibility built in. |
+| `@doop` | Doop | Design engineer | The design system, tokenized and in Storybook, on the live Doop canvas; accessibility built in. |
 | `@palette` | Palette | Frontend engineer | Every state designed, fast on cheap hardware, zero layout shift. |
 | `@valve` | Valve | Backend engineer | Graceful degradation, honest data models, boring migrations. |
 | `@merge` | Merge | Pipeline keeper | `main` green, CI fast and trusted, PRs merge-ready — the Operator merges. |
@@ -32,7 +32,7 @@ One squad, one leader, and the flow Multica documents for squads ([docs/squads](
 
 ```
 NIGHTSHIFT  (the whole squad)   leader: @trigger
-    members: @wire · @sigma · @palette · @valve · @merge
+    members: @wire · @doop · @palette · @valve · @merge
              @filter · @void · @index · @quill · @jinx
              + you, as a human member (so trigger can @-mention you)
     Multi-craft or unclear owner → assign here. Trigger triages everything.
@@ -51,7 +51,7 @@ Re-trigger rules worth knowing: a *human's* explicit @-mention of a specific mem
 
 ```
 Routing map: product framing/specs → @wire · design system/UX/components →
-@sigma · frontend → @palette · backend/data/APIs → @valve · architecture/
+@doop · frontend → @palette · backend/data/APIs → @valve · architecture/
 system design → @void · PR/CI/release → @merge · bugs/repro/verification/
 review → @filter · RFC/ADR records → @index · docs/changelog → @quill ·
 marketing/comms → @jinx.
@@ -63,7 +63,7 @@ each to the NIGHTSHIFT squad (never to an individual member), and triage
 each with its single owner named; never route a multi-craft issue whole. Bugs route
 to @filter for repro BEFORE any engineer. Build work without acceptance
 criteria routes to @wire first (definition-of-ready). New user-facing
-surfaces go design-first: @sigma before @palette. Architecturally
+surfaces go design-first: @doop before @palette. Architecturally
 significant changes go to @void before anyone builds; @index files the
 RFC. Releases route to @merge and never proceed without a stated rollback
 path. External content routes to @jinx as DRAFT — only the Operator
@@ -119,7 +119,7 @@ Then add **yourself** as a human member with a role blurb ("Operator — final s
 |---|---|
 | trigger | triage-protocol, prioritization-rubric, asd-ste100 |
 | wire | prd, prioritization-rubric, xlsx ✦, pptx ✦, asd-ste100 |
-| sigma | frontend-design ✦, design-tokens, component-standards, a11y-audit, critique-protocol, asd-ste100 |
+| doop | frontend-design ✦, design-tokens, component-standards, a11y-audit, critique-protocol, asd-ste100, doop-canvas, doop-tokens |
 | palette | frontend-design ✦, component-standards, a11y-audit, karpathy-guidelines, asd-ste100 |
 | valve | api-design, db-migrations, observability, karpathy-guidelines, asd-ste100 |
 | merge | conventional-commits, release-runbook, ci-doctor, review-checklist, karpathy-guidelines, asd-ste100 |
@@ -137,7 +137,7 @@ Then add **yourself** as a human member with a role blurb ("Operator — final s
 |---|---|
 | trigger | GitHub · Slack (optional) |
 | wire | GitHub · analytics (PostHog/Amplitude) · web search (Exa) · Notion (optional) |
-| sigma | Figma · GitHub · Playwright/browser · Context7 |
+| doop | Doop · GitHub · Playwright/browser · Context7 |
 | palette | GitHub · Figma · Playwright/browser · Context7 |
 | valve | GitHub · Postgres (least-privilege) · Sentry · Context7 |
 | merge | GitHub (incl. Actions) · Sentry |
@@ -151,7 +151,7 @@ Then add **yourself** as a human member with a role blurb ("Operator — final s
 
 ### Custom skills (included in `skills/`)
 
-All 26 are written and included in this pack — each a folder holding a `SKILL.md` (frontmatter name + trigger-happy description, dense body) plus bundled resources where useful (`a11y-audit` ships an axe-core scan script). The `rfc / adr` row below is two separate skills. See `skills/README.md` for the index; install by pushing `skills/` to a repo and importing via Multica's *import from GitHub*.
+All 28 are written and included in this pack — each a folder holding a `SKILL.md` (frontmatter name + trigger-happy description, dense body) plus bundled resources where useful (`a11y-audit` ships an axe-core scan script). The `rfc / adr` row below is two separate skills. See `skills/README.md` for the index; install by pushing `skills/` to a repo and importing via Multica's *import from GitHub*.
 
 | Skill | Owner(s) | What goes in it |
 |---|---|---|
@@ -159,8 +159,8 @@ All 26 are written and included in this pack — each a folder holding a `SKILL.
 | `triage-protocol` | trigger | Severity/priority definitions, the triage template, splitting rules, escalation ladder. |
 | `prioritization-rubric` | trigger, wire | RICE/ICE scoring sheet + worked examples, tie-break rules. |
 | `prd` | wire | The PRD skeleton (problem → non-goals → thin slice → kill criteria) + 2 filled examples. |
-| `component-standards` | sigma, palette | Component checklist: states, props limits, tokens, stories, test expectations. |
-| `a11y-audit` | sigma, palette | WCAG 2.2 AA checklist, contrast/target/focus specifics, audit script. |
+| `component-standards` | doop, palette | Component checklist: states, props limits, tokens, stories, test expectations. |
+| `a11y-audit` | doop, palette | WCAG 2.2 AA checklist, contrast/target/focus specifics, audit script. |
 | `api-design` | valve, void | Contract template, error-code taxonomy, idempotency + pagination + versioning rules. |
 | `db-migrations` | valve, void | Expand→migrate→contract playbook, rollback testing steps, lock-safety checklist. |
 | `observability` | valve, void | Log/trace/metric conventions, RED dashboards, what every PR must instrument. |
@@ -175,8 +175,10 @@ All 26 are written and included in this pack — each a folder holding a `SKILL.
 | `lit-review` | void | Source-quality ladder, confidence labels, synthesis format — prior art before invention. |
 | `docs-style` | quill | Diátaxis mode guide, plain-language rules, example-testing requirement. |
 | `changelog` | quill | Keep-a-Changelog conventions + "human consequence" translation examples. |
-| `design-tokens` | sigma | Token taxonomy, naming, Figma↔code sync rules. |
-| `critique-protocol` | sigma | Evidence-vs-taste labeling, heuristics list, critique etiquette. |
+| `design-tokens` | doop | Token taxonomy, naming, Figma↔code sync rules (Doop is the active canvas in NIGHTSHIFT). |
+| `critique-protocol` | doop | Evidence-vs-taste labeling, heuristics list, critique etiquette. |
+| `doop-canvas` | doop | Live Doop Canvas/Frame operations, screenshots/inspection, comments, prototypes, exports, and handoff. |
+| `doop-tokens` | doop | DTCG-to-Doop token projection, Doop token/theme sync, drift checks, and frame verification. |
 | `brand-voice` | jinx | Voice attributes, banned corporate-mush list, per-channel dialect notes. |
 | `launch-checklist` | jinx | Asset matrix, claim-verification steps, link tests, approval gate. |
 | `seo-basics` | jinx | Search-intent matching, structure-for-scanners, what never to keyword-stuff. |
@@ -185,7 +187,7 @@ All 26 are written and included in this pack — each a folder holding a `SKILL.
 
 ## Standard workflows
 
-**Feature** — Operator files idea → NIGHTSHIFT → @trigger routes to @wire → problem framing + acceptance criteria → @sigma design options + system components → @palette + @valve build (contract-first) → @filter verifies against acceptance criteria → @merge certifies green + merge-ready → Operator merges → @quill docs + changelog → @jinx drafts announcement → Operator approves publish.
+**Feature** — Operator files idea → NIGHTSHIFT → @trigger routes to @wire → problem framing + acceptance criteria → @doop design options + system components → @palette + @valve build (contract-first) → @filter verifies against acceptance criteria → @merge certifies green + merge-ready → Operator merges → @quill docs + changelog → @jinx drafts announcement → Operator approves publish.
 
 **Bug** — anyone files → @filter deterministic repro first (no repro, no fix) → failing test attached → owning engineer fixes → @filter verifies on the original case, regression guard lands → @merge certifies merge-ready → Operator merges.
 
