@@ -15,9 +15,9 @@ Doop tokens are never the code-side source of truth. Define or change the token 
 ## Verified Doop token model
 
 - Tokens are typed CSS custom properties scoped to a canvas.
-- Names match `^--[a-zA-Z0-9_-]+$`; the UI hides the leading `--`; writes normalize spaces to hyphens and add `--` when missing.
+- Names match `^--[a-zA-Z0-9_-]+$` and are at most 128 characters; the UI hides the leading `--`; writes normalize spaces to hyphens and add `--` when missing.
 - Types are exactly: `color`, `opacity`, `radius`, `spacing`, `container`, `breakpoint`, `fontFamily`, `fontWeight`, `fontSize`, `lineHeight`, `letterSpacing`.
-- A value is one CSS value under 512 characters with no `;`, `{`, `}`, `<`, `>`, or line breaks; aliases use `var(--other-token)`.
+- A value is one CSS value of at most 512 characters with no `;`, `{`, `}`, `<`, `>`, `\`, line breaks, or `device-cmyk(` (case-insensitive); aliases use `var(--other-token)`.
 - `default` is the reserved base theme; a canvas may add up to eight named themes (for example `dark`, `compact`); `set_token_themes` manages themes and renames.
 - Token changes propagate to mounted Frames; Frames switch with `data-doop-theme="<name>"` on a root or subtree. Rename propagates to Frame references and aliases.
 - A token cannot be deleted while another token's value or theme aliases it.

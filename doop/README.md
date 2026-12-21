@@ -16,7 +16,7 @@ This directory is the operations pack for the Doop integration. `doop` is NIGHTS
 | No longer used by the `doop` seat | Figma as the active design canvas |
 | Squad | NIGHTSHIFT member `@sigma` replaced by `@doop` |
 | Routing | `design system / UX / components → @doop`; design-first `@doop before @palette` |
-| Upstream pin | Doop `0f8bfd6e64ad5c481e17c1fffe523a411f51f177` (`0.19.0`; repository LICENSE is GNU AGPL v3, confirm `AGPL-3.0-only` with counsel) |
+| Upstream pin | Doop `0f8bfd6e64ad5c481e17c1fffe523a411f51f177` (`0.19.0`; root `package.json` has no license field; `cli/package.json` and `vscode-extension/package.json` declare `AGPL-3.0-only`, and the repository LICENSE is GNU AGPL v3 — confirm final SPDX scope with counsel) |
 
 ## Role boundaries
 
