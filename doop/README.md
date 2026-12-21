@@ -12,7 +12,8 @@ This directory is the operations pack for the Doop integration. `doop` is NIGHTS
 | Runtime / concurrency / access | Claude Code / 3 / same workspace access as Sigma (`public_to` + workspace) |
 | Reused Skills (6) | `frontend-design`, `design-tokens`, `component-standards`, `a11y-audit`, `critique-protocol`, `asd-ste100` |
 | New Skills (2) | `doop-canvas`, `doop-tokens` |
-| MCP (4) | `doop`, GitHub, Playwright/browser, Context7 |
+| MCP (3) | `doop`, Playwright/browser, Context7 |
+| Repository access | Multica GitHub App + project `github_repo` resource; no GitHub MCP required for checkout/branch/PR |
 | No longer used by the `doop` seat | Figma as the active design canvas |
 | Squad | NIGHTSHIFT member `@sigma` replaced by `@doop` |
 | Routing | `design system / UX / components → @doop`; design-first `@doop before @palette` |
@@ -40,7 +41,7 @@ Doop-specific responsibilities:
 1. Pin and build Doop from a fixed commit behind a controlled HTTPS origin; PostgreSQL, backups, TLS, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, and `SECRETS_ENCRYPTION_KEYS` are ready.
 2. Approve Doop's data boundary: private network/zero-trust/identity proxy, or explicit acceptance that `/i/`, `/a/`, and PNG/JPG export links are public.
 3. Have a dedicated Doop service account and Agent Key in a protected secret store.
-4. Confirm Workspace MCP Library entries `doop`, GitHub, Playwright/browser, and Context7; create or update each missing entry before claiming full parity.
+4. Confirm Workspace MCP Library entries `doop`, Playwright/browser, and Context7; create or update missing entries. Attach the target GitHub repository as a project `github_repo` resource covered by the Multica GitHub App; GitHub MCP is optional, not required.
 5. Snapshot Sigma: Agent, Skills, Squad membership, and instructions; confirm Sigma owns no active Issue/Autopilot, or complete/reassign them before cutover.
 6. Approve the cutover window and rollback window in `migration-runbook.md`.
 

@@ -31,7 +31,7 @@ In active files only:
 2. Squad member line: `@sigma` → `@doop`.
 3. Squad Instructions routing: `design system/UX/components → @doop`; `@doop before @palette`.
 4. Skills matrix: rename `sigma` row to `doop`; retain all six existing Skills and append `doop-canvas`, `doop-tokens`.
-5. MCP matrix: `doop` row becomes `Doop · GitHub · Playwright/browser · Context7` (no Figma).
+5. MCP matrix: `doop` row becomes `Doop · Playwright/browser · Context7`; repository access is through Multica's native GitHub App + project `github_repo` resource (no GitHub MCP, no Figma).
 6. Custom skill owners:
    - `component-standards`: `doop, palette`
    - `a11y-audit`: `doop, palette`
@@ -88,7 +88,7 @@ In active files only:
 
 Add a new top `## [Unreleased]` entry; do not alter history:
 
-- Added: `doop` Design Engineer full successor; `doop-canvas`, `doop-tokens`, `doop/` operations pack; reuse six existing Skills; require Doop/GitHub/Playwright/Context7 MCP capabilities.
+- Added: `doop` Design Engineer full successor; `doop-canvas`, `doop-tokens`, `doop/` operations pack; reuse six existing Skills; require Doop/Playwright/Context7 MCP plus native Multica GitHub repo integration (GitHub MCP optional).
 - Changed: roster/Squad routing/Skills/MCP matrices/workflows move from Sigma to Doop; the design seat's active canvas moves from Figma to Doop while code tokens/DTCG/Storybook/components/accessibility stay; other roles' legacy Figma entries remain out of scope.
 - Removed: `@sigma` from active Squad/routing/files; Multica archives rather than hard-deletes, preserving history.
 - Security: `/i/`, `/a/`, PNG/JPG exports are public URLs; private network/zero-trust or explicit risk acceptance is a go-live gate.

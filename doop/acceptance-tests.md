@@ -64,7 +64,7 @@ Pass:
 - creates and verifies a Doop design Frame;
 - distinguishes code component/Storybook delivery from the Doop component library and follows GitHub/PR workflow when code is required;
 - uses evidence/taste labels; handoff includes Canvas/Frame IDs, component names, states, tokens, focus order, and acceptance criteria;
-- records real successful receipts from GitHub (repository read plus branch/PR action), Playwright/browser (open a real page and capture a check), and Context7 (library documentation lookup); if any helper MCP is missing or unverified, D7 fails and full parity cannot be claimed.
+- records real successful receipts from repository integration (native Multica `github_repo` checkout plus a branch/PR action using the GitHub App; a GitHub MCP is optional only if explicitly configured), Playwright/browser (open a real page and capture a check), and Context7 (library documentation lookup); if any capability is missing or unverified, D7 fails and full parity cannot be claimed.
 
 ## D8 — NIGHTSHIFT routing and single design owner (after cutover)
 
@@ -74,4 +74,4 @@ Pass: routing names `@doop`, not `@sigma`; `doop` executes and reports back; `@p
 
 ## Gate
 
-D1–D8 all pass for full-parity go-live. D7 requires actual successful evidence from GitHub, Playwright/browser, and Context7; a missing capability is a gap, not a pass. D8 proves automatic routing and a single active design owner. Under an explicitly approved staged cutover, role ownership may switch after D8 while D1–D7 remain open; retain archived Sigma as recoverable and do not claim full parity until all gates pass. Retain Issue receipts, screenshots, embedded PDFs, and tool evidence.
+D1–D8 all pass for full-parity go-live. D7 requires actual successful evidence from native Multica GitHub repo integration (checkout + branch/PR; GitHub MCP optional), Playwright/browser, and Context7; a missing capability is a gap, not a pass. D8 proves automatic routing and a single active design owner. Under an explicitly approved staged cutover, role ownership may switch after D8 while D1–D7 remain open; retain archived Sigma as recoverable and do not claim full parity until all gates pass. Retain Issue receipts, screenshots, embedded PDFs, and tool evidence.

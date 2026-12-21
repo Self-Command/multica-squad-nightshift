@@ -137,7 +137,7 @@ Then add **yourself** as a human member with a role blurb ("Operator — final s
 |---|---|
 | trigger | GitHub · Slack (optional) |
 | wire | GitHub · analytics (PostHog/Amplitude) · web search (Exa) · Notion (optional) |
-| doop | Doop · GitHub · Playwright/browser · Context7 |
+| doop | Doop · Playwright/browser · Context7 (repository access via Multica GitHub App + project `github_repo` resource, not GitHub MCP) |
 | palette | GitHub · Figma · Playwright/browser · Context7 |
 | valve | GitHub · Postgres (least-privilege) · Sentry · Context7 |
 | merge | GitHub (incl. Actions) · Sentry |

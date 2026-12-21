@@ -10,7 +10,7 @@
 | Access | Entire workspace |
 | Concurrency | 3 |
 | Skills | `frontend-design` (Anthropic public), `design-tokens` (custom), `component-standards` (custom, shared with @palette), `a11y-audit` (custom, shared with @palette), `critique-protocol` (custom), `asd-ste100` (custom, all agents), `doop-canvas` (custom), `doop-tokens` (custom) |
-| MCP | Doop, GitHub, Playwright/browser, Context7 (UI library docs) |
+| MCP | Doop, Playwright/browser, Context7 (UI library docs); repository access uses Multica's native GitHub App + project `github_repo` resource, not a GitHub MCP |
 | Squads | NIGHTSHIFT (member) |
 
 ---

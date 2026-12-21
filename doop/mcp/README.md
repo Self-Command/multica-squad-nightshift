@@ -32,9 +32,9 @@
    multica agent mcp list <doop-agent-id> --output json
    ```
 
-5. Also confirm or provision and bind GitHub, Playwright/browser, and Context7. They preserve Sigma's code/Storybook/browser-QA/UI-doc duties; create or update any missing Workspace entry before claiming full parity.
-6. Least privilege for helper MCPs:
-   - GitHub: target repositories only, contents/PR permissions needed to branch/open a PR; no merge, admin, or org-wide rights;
+5. Also confirm or provision and bind Playwright/browser and Context7. They preserve Sigma's browser-QA and UI-doc duties.
+6. Repository access uses Multica's native GitHub integration: attach the target repo as a project `github_repo` resource and ensure the workspace GitHub App covers it with Contents/Pull requests write access. Multica issues short-lived repository-scoped tokens for `multica repo checkout` and PRs; no GitHub MCP is needed for ordinary checkout/branch/PR work. A GitHub MCP is optional only for extra GitHub API operations.
+7. Least privilege for helper MCPs:
    - Playwright/browser: isolated browser profile; no production admin cookies, cloud keys, or database credentials;
    - Context7: read-only public docs/library references; no repository writes or production secrets.
 

@@ -65,7 +65,13 @@ Gate: confirm Workspace/Agent/Squad IDs; confirm Sigma owns no active Issue or A
 
    For stdin, use `cat <file> | multica workspace mcp add doop --server-config-stdin` on POSIX or `Get-Content <file> -Raw | multica workspace mcp add doop --server-config-stdin` in PowerShell.
 
-4. Confirm or provision GitHub, Playwright/browser, and Context7 in Workspace MCP Library; do not assume they already exist.
+4. Confirm or provision Playwright/browser and Context7 in Workspace MCP Library. Attach the target GitHub repository as a project resource and confirm the workspace GitHub App covers it:
+
+   ```bash
+   multica project resource add <project-id> --type github_repo --url https://github.com/<owner>/<repo>
+   ```
+
+   No GitHub MCP is required for checkout/branch/PR; a GitHub MCP is optional only for extra GitHub API operations.
 5. Create a staging Doop canvas with synthetic non-sensitive data only.
 
 ## 2. Import the two new Skills
@@ -127,21 +133,20 @@ multica agent skills list <doop-agent-id> --output json
 
 Required set: `frontend-design`, `design-tokens`, `component-standards`, `a11y-audit`, `critique-protocol`, `asd-ste100`, `doop-canvas`, `doop-tokens`.
 
-### 3.2 Four MCPs
+### 3.2 Three MCPs
 
 ```bash
 multica agent mcp add <doop-agent-id> <doop-mcp-server-id>
-multica agent mcp add <doop-agent-id> <github-mcp-server-id>
 multica agent mcp add <doop-agent-id> <playwright-mcp-server-id>
 multica agent mcp add <doop-agent-id> <context7-mcp-server-id>
 multica agent mcp list <doop-agent-id> --output json
 ```
 
-Do not bind Figma to `doop`. If a helper MCP is unavailable, record the gap and do not claim full parity.
+Do not bind Figma to `doop`; GitHub MCP is optional. Repository checkout/PR uses the native Multica GitHub App + project `github_repo` resource. If a required MCP is unavailable, record the gap and do not claim full parity.
 
 ### 3.3 Verify
 
-Check Agent details, eight Skills, and four MCPs. Run D1–D7 directly against `doop` when all capabilities are present.
+Check Agent details, eight Skills, three MCPs, and the project GitHub repository resource. Run D1–D7 directly against `doop` when all capabilities are present.
 
 ## 4. Cut over NIGHTSHIFT routing
 
