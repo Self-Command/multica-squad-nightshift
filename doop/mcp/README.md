@@ -15,7 +15,7 @@
 ## Multica 配置步骤
 
 1. 建立专用 Doop 服务账号与最小画布角色；在 **Settings → Agent keys** 创建环境专用 Key（如 `multica-doop-prod`）。
-2. 在 Git 之外创建受保护 JSON 文件，内容同 `doop.mcp.json.example`；不在命令行内联、Issue、聊天或日志中暴露 Key。
+2. 在 Git 之外创建受保护 JSON 文件，内容同 `doop.mcp.json.example`；**必须包含 `"type": "http"`**（实测缺失时 Claude Runtime 可能不加载该 MCP），不在命令行内联、Issue、聊天或日志中暴露 Key。
 3. 注册 Workspace MCP：
 
    ```powershell

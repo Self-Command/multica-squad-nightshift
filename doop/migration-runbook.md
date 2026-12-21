@@ -50,7 +50,7 @@ New-Item -ItemType Directory -Force -Path $snap | Out-Null
    ```
 
 2. 创建专用 Doop 服务账号与 Agent Key；把 Key 存入受保护密钥存储。
-3. 从 `doop/mcp/doop.mcp.json.example` 创建受保护配置文件，并注册：
+3. 从 `doop/mcp/doop.mcp.json.example` 创建受保护配置文件（单 server 条目，必须含 `"type": "http"`、`"url"`、`"headers"`），并注册：
 
    ```powershell
    & $m workspace mcp add doop --server-config-file <protected-doop.mcp.json>

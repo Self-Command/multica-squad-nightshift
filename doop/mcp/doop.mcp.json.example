@@ -1,4 +1,5 @@
 {
+  "type": "http",
   "url": "https://doop.example.com/mcp",
   "headers": {
     "Authorization": "Bearer <DOOP_AGENT_KEY>"
