@@ -151,7 +151,7 @@ Run only after D1–D7 pass.
 
 ### Operator-approved staged mode
 
-When the Operator explicitly chooses role cutover before all MCP capabilities are ready, D8 plus the enabled Doop connection may pass before D1–D7. Archive Sigma remains recoverable; Doop-specific tasks that need a missing MCP must report Blocked; full parity stays pending until D1–D7 pass.
+When the Operator explicitly chooses role cutover before all MCP capabilities are ready, D8 may pass before D1–D7. Archived Sigma remains recoverable; tasks that need a missing MCP must report Blocked; full parity stays pending until D1–D7 pass.
 
 ### Membership and instructions
 
