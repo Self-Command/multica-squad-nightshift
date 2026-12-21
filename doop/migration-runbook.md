@@ -156,10 +156,7 @@ When the Operator explicitly chooses role cutover before all MCP capabilities ar
 ### Membership and instructions
 
 ```bash
-multica squad member add <NIGHTSHIFT-squad-id> \
-  --member-id <doop-agent-id> --type agent \
-  --role "Design engineering (Doop canvas), design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" \
-  --output json
+multica squad member add <NIGHTSHIFT-squad-id> --member-id <doop-agent-id> --type agent --role "Design engineering (Doop canvas), design system, tokens, reusable components, Storybook, UX/UI standards, system-level accessibility" --output json
 ```
 
 Read Squad Instructions with `multica squad get <NIGHTSHIFT-squad-id> --output json`, replace `@sigma` with `@doop`, keep all other routing/split/gates unchanged, then update through Multica UI or:
