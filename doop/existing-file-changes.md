@@ -89,7 +89,7 @@ In active files only:
 Add a new top `## [Unreleased]` entry; do not alter history:
 
 - Added: `doop` Design Engineer full successor; `doop-canvas`, `doop-tokens`, `doop/` operations pack; reuse six existing Skills; require Doop/GitHub/Playwright/Context7 MCP capabilities.
-- Changed: roster/Squad routing/Skills/MCP matrices/workflows move from Sigma to Doop; design canvas moves from Figma to Doop while code tokens/DTCG/Storybook/components/accessibility stay.
+- Changed: roster/Squad routing/Skills/MCP matrices/workflows move from Sigma to Doop; the design seat's active canvas moves from Figma to Doop while code tokens/DTCG/Storybook/components/accessibility stay; other roles' legacy Figma entries remain out of scope.
 - Removed: `@sigma` from active Squad/routing/files; Multica archives rather than hard-deletes, preserving history.
 - Security: `/i/`, `/a/`, PNG/JPG exports are public URLs; private network/zero-trust or explicit risk acceptance is a go-live gate.
 
