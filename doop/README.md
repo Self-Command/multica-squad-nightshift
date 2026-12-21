@@ -1,61 +1,61 @@
-# Doop — NIGHTSHIFT Design Engineer 完整接替 Sigma
+# Doop — Full Successor to Sigma
 
-本目录是 Doop 集成与迁移的运维包。`doop` 是 NIGHTSHIFT 现有 `sigma` 的 1:1 继任者：既承担原 Sigma 的设计工程职责，又以 Doop 作为活跃设计画布。
+This directory is the operations pack for the Doop integration. `doop` is NIGHTSHIFT's 1:1 successor to `sigma`: it owns the former Sigma design-engineering lane and uses Doop as the live design canvas.
 
-## 最终状态
+## Final state
 
-| 项目 | 最终值 |
+| Item | Value |
 |---|---|
-| 活跃设计 Agent | `doop`（Design Engineer，NIGHTSHIFT member） |
-| 已退役 Agent | `sigma`（归档，保留历史；不再被路由） |
-| 新建 Agent | 是：按 `agents/doop.md` 新建 `doop` |
-| Runtime / 并发 / Access | Claude Code / 3 / 与 Sigma 相同的 Entire workspace（`public_to` + workspace） |
-| 复用 Skills（6） | `frontend-design`、`design-tokens`、`component-standards`、`a11y-audit`、`critique-protocol`、`asd-ste100` |
-| 新增 Skills（2） | `doop-canvas`、`doop-tokens` |
-| MCP（4） | `doop`、GitHub、Playwright/browser、Context7 |
-| 不再使用 | Figma 作为活跃设计画布 |
-| Squad | NIGHTSHIFT 成员由 `@sigma` 替换为 `@doop` |
-| 路由 | `design system / UX / components → @doop`；设计先行 `@doop before @palette` |
-| 上游固定提交 | Doop `0f8bfd6e64ad5c481e17c1fffe523a411f51f177`（`0.19.0`，GNU AGPL v3；按 `AGPL-3.0-only` 复核） |
+| Active design Agent | `doop` (Design Engineer, NIGHTSHIFT member) |
+| Retired Agent | `sigma` (archived, history preserved, no longer routed) |
+| New Agent | Yes: create `doop` from `agents/doop.md` |
+| Runtime / concurrency / access | Claude Code / 3 / same workspace access as Sigma (`public_to` + workspace) |
+| Reused Skills (6) | `frontend-design`, `design-tokens`, `component-standards`, `a11y-audit`, `critique-protocol`, `asd-ste100` |
+| New Skills (2) | `doop-canvas`, `doop-tokens` |
+| MCP (4) | `doop`, GitHub, Playwright/browser, Context7 |
+| No longer used | Figma as the active design canvas |
+| Squad | NIGHTSHIFT member `@sigma` replaced by `@doop` |
+| Routing | `design system / UX / components → @doop`; design-first `@doop before @palette` |
+| Upstream pin | Doop `0f8bfd6e64ad5c481e17c1fffe523a411f51f177` (`0.19.0`; repository LICENSE is GNU AGPL v3, confirm `AGPL-3.0-only` with counsel) |
 
-## 职责边界
+## Role boundaries
 
-`doop` 保留原 Sigma 的全部职责：
+`doop` retains all former Sigma responsibilities:
 
-- 设计系统端到端：Token、三层体系、命名、主题、版本与治理；
-- 可复用组件：组件 API、全部状态、Storybook、测试与可访问性标注；
-- UX/UI 标准与系统级无障碍；
-- 设计评审（evidence vs taste）；
-- 给 `@palette` 的设计交接与真实浏览器设计 QA；
-- 通过代码分支/PR 交付，但不自行合并；Operator 才有合并权。
+- end-to-end design system: tokens, three-tier architecture, naming, themes, releases, governance;
+- reusable components: component API, all states, Storybook, tests, accessibility annotations;
+- UX/UI standards and system-level accessibility;
+- design critique (evidence vs taste);
+- design handoff to `@palette` and real-browser design QA;
+- code delivery on a branch/PR; never self-merge — only the Operator merges.
 
-新增的 Doop 专属职责：
+Doop-specific responsibilities:
 
-- 通过 Doop MCP 创建/编辑 Canvas、Page、HTML Frame、组件和 Guideline；
-- 在 Doop 中流式呈现设计、截图与 `inspect_frame` 验证、处理评论/人工反馈、配置原型与导出；
-- 依据 `doop-tokens` 从仓库 DTCG Token JSON 生成 Doop 投影并同步画布、主题和漂移。
+- create/edit Canvas, Page, HTML Frame, components, and guidelines through Doop MCP;
+- stream designs, verify with screenshots and `inspect_frame`, handle comments/feedback, configure prototypes and exports;
+- project repository DTCG token JSON to Doop, sync themes, and report drift via `doop-tokens`.
 
-## 前置条件
+## Prerequisites
 
-1. 固定 Doop 提交并部署到受控 HTTPS 入口；真实 PostgreSQL、备份、TLS、`BETTER_AUTH_URL`、`BETTER_AUTH_SECRET`、`SECRETS_ENCRYPTION_KEYS` 已就绪。
-2. 已批准 Doop 数据边界：私有网络/零信任/身份代理，或明确接受 `/i/`、`/a/`、PNG/JPG 导出链接为公开数据。
-3. 有专用 Doop 服务账号和 Doop Agent Key，只存入受保护密钥存储。
-4. Multica Workspace MCP Library 中具备或已配置：`doop`、GitHub、Playwright/browser、Context7。当前实时 Workspace MCP Library 为空，因此这 4 项必须在迁移中逐项建立。
-5. 已完成 `sigma` 配置快照：Agent、Skills、Squad 成员与 Instructions 均已备份；名下无进行中任务（当前为 0）。
-6. 已批准 `doop/migration-runbook.md` 的切换窗口与回滚窗口。
+1. Pin and build Doop from a fixed commit behind a controlled HTTPS origin; PostgreSQL, backups, TLS, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, and `SECRETS_ENCRYPTION_KEYS` are ready.
+2. Approve Doop's data boundary: private network/zero-trust/identity proxy, or explicit acceptance that `/i/`, `/a/`, and PNG/JPG export links are public.
+3. Have a dedicated Doop service account and Agent Key in a protected secret store.
+4. Provision Workspace MCP Library entries: `doop`, GitHub, Playwright/browser, Context7. The live library was empty at design time and each must be created.
+5. Snapshot Sigma: Agent, Skills, Squad membership, and instructions; confirm no active work is owned by Sigma (0 at design time).
+6. Approve the cutover window and rollback window in `migration-runbook.md`.
 
-## 工作流
+## Workflow
 
-1. Operator 将 Issue 分配给 NIGHTSHIFT，或直接指派给 `doop`；`@trigger` 仍是小队任务的唯一路由器。
-2. 设计系统 / UX / components 任务由 `@trigger` 路由给 `@doop`；它按 `agents/doop.md` 和 8 个 Skills 工作。
-3. Doop 任务先 `get_guide`，再读画布 Guideline/Token/评论；写入后截图与 `inspect_frame` 验证。
-4. Token 变更先按 `design-tokens` 治理仓库 DTCG，再按 `doop-tokens` 生成投影并同步/验证。
-5. 交付给 `@palette`：Doop Canvas/Frame ID、内嵌 PDF 或获批截图/导出、命名组件、Token/状态/焦点顺序、设计验收标准；由 `@trigger` 路由下一跳。
-6. `@palette` 实现后，`@doop` 在真实浏览器 320/768/1440 宽度做设计 QA。
+1. Assign the Issue to NIGHTSHIFT or directly to `doop`; `@trigger` remains the squad's only router.
+2. `@trigger` routes design-system / UX / components work to `@doop`, which works from `agents/doop.md` and eight Skills.
+3. For Doop tasks, call `get_guide` first, read canvas guidelines/tokens/comments, then verify every write with screenshots and `inspect_frame`.
+4. Govern token changes in the repository with `design-tokens`, then project/sync/verify Doop with `doop-tokens`.
+5. Hand off to `@palette`: Doop Canvas/Frame IDs, embedded PDF or approved screenshot/export, named components, tokens/states/focus order, and acceptance criteria. `@trigger` routes the next hop.
+6. After `@palette` builds, `@doop` performs design QA at 320/768/1440 in a real browser.
 
-## 安全、监控与回滚
+## Security, monitoring, and rollback
 
-- `/i/<frameId>.png|jpg`、`/a/<assetId>.<ext>` 与 `export_frame` PNG/JPG 是免认证公开 URL；不得称为私有。
-- 监控 `/healthz`、`/healthz/renderer`、`/healthz/store`，限制管理指标公网访问；备份 PostgreSQL/对象存储并做恢复演练。
-- 测试画布只用合成非敏感数据；破坏性操作、公开分享、上传外部资产/字体、网页导入、图片生成、Webhook 必须有 Operator 明确批准。
-- 回滚：见 `migration-runbook.md`。保留 Sigma 归档直到 Doop 通过验收与观察期；需要时 `multica agent restore <sigma-id>` 并恢复路由。
+- `/i/<frameId>.png|jpg`, `/a/<assetId>.<ext>`, and PNG/JPG `export_frame` are unauthenticated public URLs; never call them private.
+- Monitor `/healthz`, `/healthz/renderer`, and `/healthz/store`; restrict operations metrics to the ops network; back up PostgreSQL/object storage and test restore.
+- Use synthetic non-sensitive data in staging. Destructive actions, public sharing, asset/font uploads, web-page imports, image generation, and webhooks require explicit Operator approval.
+- Rollback: see `migration-runbook.md`. Keep archived Sigma recoverable until Doop passes acceptance and observation; restore with `multica agent restore <sigma-id>` and restore routing.

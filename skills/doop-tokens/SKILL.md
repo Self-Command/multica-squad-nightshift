@@ -1,43 +1,43 @@
 ---
 name: doop-tokens
-description: 治理 Doop 设计 Token 与主题，并与仓库 DTCG Token JSON 事实源同步。用于把 DTCG 路径确定性映射为 Doop Token、生成 Doop JSON 投影、通过 MCP 或官方 CLI 同步、管理默认/明暗/自定义主题与别名、做漂移检查和 Frame 传播验证。任务涉及 Doop Token、theme、color/spacing/typography/radius、token drift 或 design-to-code handoff 时使用。
+description: Govern Doop design tokens and themes and keep them synchronized with a repository DTCG token JSON source of truth. Use for deterministic DTCG-to-Doop mapping, Doop JSON projection, MCP or official CLI sync, default/light/dark/custom themes and aliases, drift checks, and Frame propagation verification. Trigger for Doop tokens, themes, color/spacing/typography/radius, token drift, or design-to-code handoff.
 ---
 
-# Doop Design Tokens 与主题
+# Doop Design Tokens and Themes
 
-本 Skill 由 NIGHTSHIFT 的 `doop` Agent 使用。它与既有 `design-tokens` 分工如下：
+This skill is used by NIGHTSHIFT's `doop` Agent. It splits responsibility with the existing `design-tokens` skill:
 
-- `design-tokens`：定义/治理代码侧 Token 体系、三层结构、命名、DTCG 文件、Figma/代码通识规则与系统治理；
-- `doop-tokens`：把已定义的仓库事实源确定性投影并同步到 Doop 画布，管理 Doop 专属主题、别名、MCP/CLI 与漂移。
+- `design-tokens`: define and govern the code-side token system, three tiers, naming, DTCG file, general sync rules, and system governance;
+- `doop-tokens`: deterministically project the repository source of truth to Doop, manage Doop-specific themes, aliases, MCP/CLI, and drift.
 
-Doop 画布 Token 永远不是代码侧事实源。需要定义或修改 Token 体系时先遵循 `design-tokens`，再把批准后的结果同步到 Doop。`design-tokens` 中的 Figma 同步段落仅作通用方法参考，本流程不调用 Figma。
+Doop tokens are never the code-side source of truth. Define or change the token system under `design-tokens`, then sync the approved result to Doop. The Figma section of `design-tokens` is general reference only; this workflow never calls Figma.
 
-## 已核实的 Doop Token 模型
+## Verified Doop token model
 
-- Token 是画布级、带类型的 CSS 自定义属性。
-- 名称符合 `^--[a-zA-Z0-9_-]+$`；UI 显示时省略 `--`；写入时会做空格转连字符和补齐 `--`。
-- 类型仅限：`color`、`opacity`、`radius`、`spacing`、`container`、`breakpoint`、`fontFamily`、`fontWeight`、`fontSize`、`lineHeight`、`letterSpacing`。
-- 值为单个 CSS 值，长度小于 512，不含 `;`、`{`、`}`、`<`、`>` 或换行；别名写作 `var(--other-token)`。
-- `default` 是保留基础主题；画布最多再有 8 个命名主题（如 `dark`、`compact`）；`set_token_themes` 管理主题和重命名。
-- Token 改变会传播到已挂载 Frame；Frame 用 `data-doop-theme="<name>"` 在根或子树切换主题；重命名同步改写 Frame 引用和别名。
-- 其他 Token 的值或主题值引用某 Token 时，该 Token 删除会被拒绝；不得绕过。
-- 上游尚未实现工作区级 Token 库；每份仓库事实源对应一个确定性投影，并逐画布显式同步。
+- Tokens are typed CSS custom properties scoped to a canvas.
+- Names match `^--[a-zA-Z0-9_-]+$`; the UI hides the leading `--`; writes normalize spaces to hyphens and add `--` when missing.
+- Types are exactly: `color`, `opacity`, `radius`, `spacing`, `container`, `breakpoint`, `fontFamily`, `fontWeight`, `fontSize`, `lineHeight`, `letterSpacing`.
+- A value is one CSS value under 512 characters with no `;`, `{`, `}`, `<`, `>`, or line breaks; aliases use `var(--other-token)`.
+- `default` is the reserved base theme; a canvas may add up to eight named themes (for example `dark`, `compact`); `set_token_themes` manages themes and renames.
+- Token changes propagate to mounted Frames; Frames switch with `data-doop-theme="<name>"` on a root or subtree. Rename propagates to Frame references and aliases.
+- A token cannot be deleted while another token's value or theme aliases it.
+- Workspace-scoped token libraries are not implemented upstream; each repository projection is synced explicitly to each canvas.
 
-## 规范映射
+## Canonical mapping
 
-1. 读取任务指定的仓库 DTCG JSON（如 `tokens.json` 或项目定义路径）。
-2. 按确定性规则规范化路径：
-   - `.` 和 `/` 替换为 `-`；
-   - 只保留字母、数字、`_`、`-`；
-   - 统一加一个前导 `--`；
-   - 例如 `color.action.primary` → `--color-action-primary`。
-3. 保留 primitive → semantic → component 三层语义；不要把三层合并成无来源扁平值。
-4. 需要非默认映射时，先把精确映射规则写入仓库；同一 DTCG 键不得生成两个不同 Doop Token。
-5. 读取 DTCG 的 `$type`、`$value`、嵌套组；若项目扩展了主题字段，按已记录规则解析，不自行发明。
+1. Read the repository DTCG JSON specified by the task (for example `tokens.json` or the project's defined path).
+2. Normalize paths deterministically:
+   - replace `.` and `/` with `-`;
+   - keep letters, digits, `_`, and `-`;
+   - ensure one leading `--`;
+   - example: `color.action.primary` → `--color-action-primary`.
+3. Preserve primitive → semantic → component tiers; never collapse three tiers into a flat, provenance-free set.
+4. Record any non-default mapping rule in the repository before syncing; one DTCG key must not generate two different Doop tokens.
+5. Read DTCG `$type`, `$value`, and groups; if a project extends DTCG with themes, follow the documented project rule rather than inventing fields.
 
-## 生成 Doop Token 投影
+## Build the Doop token projection
 
-官方 CLI 的 `tokens push` 不接受原始 W3C DTCG 嵌套组格式；它接受数组或 `{ "tokens": [...] }`，条目形如：
+The official CLI `tokens push` does not accept raw nested W3C DTCG JSON; it accepts an array or `{ "tokens": [...] }`, with entries such as:
 
 ```json
 {
@@ -55,49 +55,49 @@ Doop 画布 Token 永远不是代码侧事实源。需要定义或修改 Token �
 }
 ```
 
-投影必须由确定性映射生成，不能手工维护第二份事实源。投影文件只用于 CLI 或 Diff，不替代仓库 DTCG 源文件。
+Generate the projection deterministically; never maintain a second hand-edited source of truth. The projection is for CLI or diff only and does not replace the repository DTCG source.
 
-## 通过 MCP 读取与协调
+## Read and reconcile through MCP
 
-1. 调用 `get_guide({ topic: "doop-instructions" })`。
-2. `get_canvas` 确认目标画布与 Token 摘要。
-3. `get_tokens`（`format: "json"`）读取当前 Token；`css`、`tailwind`、`markdown` 仅用于导出/报告。
-4. 对比仓库投影与画布：报告 missing、extra、renamed、value-drifted、theme-drifted；非微小变更先列计划。
-5. 按变更类型调用：
-   - `create_tokens`：新增 Token；
-   - `set_tokens`：更新、重命名或删除；优先重命名，确认无别名/引用再删除；
-   - `set_token_themes`：设置主题列表与主题重命名。
-6. 再读 `get_tokens` 验证，并检查受影响 Frame 的 `get_frame`、`get_frame_screenshot`、`inspect_frame`。
+1. Call `get_guide({ topic: "doop-instructions" })`.
+2. Confirm the target canvas and token summary with `get_canvas`.
+3. Read current tokens with `get_tokens` (`format: "json"`); use `css`, `tailwind`, or `markdown` only for export/reporting.
+4. Compare repository projection against the canvas: report missing, extra, renamed, value-drifted, and theme-drifted tokens; plan non-trivial changes first.
+5. Apply with the appropriate tool:
+   - `create_tokens` for new tokens;
+   - `set_tokens` for updates, renames, or deletes; prefer rename, and delete only after checking aliases/references;
+   - `set_token_themes` for theme lists and renames.
+6. Re-read `get_tokens` and verify affected Frames with `get_frame`, `get_frame_screenshot`, and `inspect_frame`.
 
-## 官方 CLI（本地/CI 辅助）
+## Official CLI (local/CI fallback)
 
-官方 CLI `@doop-design/cli` 要求 Node 20+；MCP 仍是 Agent 主接口。
+Official `@doop-design/cli` requires Node 20+; MCP remains the main Agent interface.
 
-- 变量：`DOOP_SERVER`、`DOOP_API_KEY`、可选 `DOOP_AGENT_NAME=doop`。
-- 拉取：`doop tokens pull --format json -o tokens.doop.json`。
-- 推送：`doop tokens push tokens.doop.json`，文件必须是 DTCG 生成的 Doop 投影。
-- `--prune` 会删除投影中不存在的画布 Token；只能用于已审核 Diff 且确认无别名/引用之后。
-- 所有命令支持 `--json`；退出码 3 为画布冲突，4 为未登录/Key 被拒。
-- CI 把 `DOOP_API_KEY` 存为 Secret，不输出日志；差异失败时列出具体 Token 名。
+- Variables: `DOOP_SERVER`, `DOOP_API_KEY`, optional `DOOP_AGENT_NAME=doop`.
+- Pull: `doop tokens pull --format json -o tokens.doop.json`.
+- Push: `doop tokens push tokens.doop.json`; the file must be a Doop projection generated from DTCG.
+- `--prune` deletes tokens absent from the projection; use only after a reviewed diff and alias/reference audit.
+- Every command accepts `--json`; exit code 3 is a canvas conflict and 4 is unauthenticated/rejected key.
+- Store `DOOP_API_KEY` as a CI secret and never print it; fail with offending token names.
 
-漂移检查：仓库 DTCG 生成 Doop 投影 → 拉取画布 JSON → 规范化比较名称、类型、值、主题 → 有差异失败并列出 Token。不要手改生成的 CSS、Tailwind 或 Markdown。
+Drift check: generate Doop projection from DTCG → pull canvas JSON → normalize and compare names, types, values, and themes → fail and list tokens on mismatch. Never hand-edit generated CSS, Tailwind, or Markdown.
 
-## 安全与验证
+## Safety and verification
 
-- 未经 Operator 明确意图，不删除或重命名 Token；删除前检查别名和 Frame 引用。
-- 有 Token 可表达的值时，不把原始 hex/px 硬编码进 Frame。
-- 检查每个受影响主题，重点检查暗色/高对比主题的可读性。
-- 运行时缺少 `get_tokens`/`create_tokens` 或 Schema 不同，报告部署版本缺口，不编造结果。
-- 409 重读画布；429 退避；不循环重试。
-- Token 值和描述可能出现在 UI 与 Frame 中，不写入密钥或敏感数据。
+- Never delete or rename a token without explicit Operator intent; check aliases and Frame references first.
+- Never hardcode raw hex/px in a Frame when a token can express the value.
+- Check every affected theme, especially dark/high-contrast readability.
+- If `get_tokens`/`create_tokens` is unavailable or the schema differs, report the deployed version gap; never fabricate results.
+- Re-read on 409; back off on 429; never loop retries.
+- Token values and descriptions can appear in UI and Frames; never put secrets or sensitive data in them.
 
-## 完成检查表
+## Completion checklist
 
-- [ ] 已识别并读取仓库 DTCG JSON 事实源，遵循 `design-tokens` 治理规则
-- [ ] 已核实 Doop Canvas ID，写入前已读取 `get_tokens`
-- [ ] 路径/主题映射确定且有仓库规则
-- [ ] 需要通过 CLI 时先生成 Doop 投影，未直接推送 DTCG 原文件
-- [ ] 通过受支持工具完成新增/更新/主题调整
-- [ ] 未删除仍有别名或引用的 Token
-- [ ] 已重读 `get_tokens`，并截图/检查受影响 Frame
-- [ ] 报告含漂移结果、变更证据与未决项；未打印 Key
+- [ ] Repository DTCG JSON identified and read under `design-tokens` rules
+- [ ] Doop Canvas ID verified; `get_tokens` read before writes
+- [ ] Path and theme mapping deterministic and documented
+- [ ] For CLI use, a Doop projection was generated; DTCG was not pushed directly
+- [ ] Changes applied through supported tools
+- [ ] No token with aliases or references was deleted
+- [ ] `get_tokens` re-read; affected Frames screenshot/inspection verified
+- [ ] Drift report, evidence, and open items included; no key printed

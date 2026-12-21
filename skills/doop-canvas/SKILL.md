@@ -1,106 +1,106 @@
 ---
 name: doop-canvas
-description: 操作自托管 Doop 实时设计画布。用于检查 Canvas/Page、创建或流式写入 HTML Frame/Artboard、使用组件与组件库、获取截图和布局检查、管理评论与人工反馈、维护 Guideline/Decision、配置原型、导出并交付设计证据。只要任务涉及 Doop canvas、frame、artboard、component library、design review、prototype、export 或 design-to-code handoff，就使用本技能。
+description: Operate a self-hosted Doop real-time design canvas. Use for Canvas/Page inspection, creating or streaming HTML Frame/Artboard designs, components and libraries, screenshot and layout verification, comments and human feedback, guidelines and decisions, prototypes, exports, and design-to-code handoff. Trigger whenever a task mentions Doop canvas, frame, artboard, component library, design review, prototype, export, or design-to-code handoff.
 ---
 
-# Doop 画布操作
+# Doop Canvas Operations
 
-本 Skill 由 NIGHTSHIFT 的 `doop` Agent 使用，是其设计工程师职责的 Doop 执行层。通过已绑定的 Doop MCP 在实时多人画布上工作；每个 Frame 是完整 HTML 文档，人和其他 Agent 可以实时看到修改。先读取，再小心写入，最后做视觉和渲染验证。
+This skill is the Doop execution layer for NIGHTSHIFT's `doop` design engineer. Work through the bound Doop MCP on a live multiplayer canvas; every Frame is a complete HTML document that people and other agents watch in real time. Read first, write deliberately, and verify visually.
 
-## 前置条件
+## Prerequisites
 
-- Multica Workspace 中 `doop` MCP 指向 `<doop-origin>/mcp`，使用专用 Agent Key。
-- `doop` Agent 已绑定该 MCP，使用稳定 `agent_name="doop"`。
-- 目标 Canvas ID/URL 来自 Issue、项目资源或明确请求；有多个候选不得猜测。
-- 状态、授权、真值汇报和成员路由继续遵守 NIGHTSHIFT 既有系统指令、团队规则与共享协议。
+- Multica Workspace MCP `doop` points at `<doop-origin>/mcp` with a dedicated Agent Key.
+- The `doop` Agent is bound to that MCP and uses stable `agent_name="doop"`.
+- The target Canvas ID/URL comes from the Issue, a project resource, or an explicit request; never guess between candidates.
+- Status, authorization, truth labels, and member routing follow NIGHTSHIFT's existing instructions, team rules, and shared protocol.
 
-## 强制启动顺序
+## Mandatory start sequence
 
-1. 调用 `get_guide({ topic: "doop-instructions" })`。任务需要时加载 `components`、`images`、`prototypes`、`redesigns`、`comments-and-agents`、`export`、`imported-frames` 等主题；上下文压缩后重新加载。
-2. 调用 `get_profile` 确认 Key 所代表的 Doop 账号。
-3. 调用 `list_canvases`，再对目标调用 `get_canvas` 检查页面、Frame、Token、组件、Guideline、备注和权限。
-4. 修改现有工作前读取 `list_guidelines` / `get_guidelines`、`get_tokens`、`get_comments`。
-5. 调用 `set_status` 发布一行当前任务状态，并保持 `agent_name` 一致。
+1. Call `get_guide({ topic: "doop-instructions" })`. Load `components`, `images`, `prototypes`, `redesigns`, `comments-and-agents`, `export`, or `imported-frames` when the task needs them; reload after context compaction.
+2. Call `get_profile` to confirm the account behind the key.
+3. Call `list_canvases`, then `get_canvas` for the target; inspect pages, frames, tokens, components, guidelines, notes, and permissions.
+4. Before changing existing work, read `list_guidelines`/`get_guidelines`, `get_tokens`, and `get_comments`.
+5. Call `set_status` with one current line, keeping `agent_name` consistent.
 
-## 画布与页面
+## Canvases and pages
 
-- 发现：`list_canvases`、`get_canvas`、`list_folders`。
-- 创建/重命名：`create_canvas`、`update_canvas`；只有任务要求时才移动或放入文件夹。
-- 页面：`create_canvas_page`、`set_canvas_pages`、`set_page_background`、`set_canvas_thumbnail`。
-- `delete_canvas`、删除页面、移动画布等破坏性操作必须获得 Operator 在线程中的明确批准。
-- `get_canvas` 返回布局、Frame 摘要、组件、Token、字体、Guideline、备注，不返回完整 Frame HTML；完整 HTML 用 `get_frame`。
+- Discover with `list_canvases`, `get_canvas`, and `list_folders`.
+- Create or rename with `create_canvas` and `update_canvas`; move or file a canvas only when the task requires it.
+- Pages: `create_canvas_page`, `set_canvas_pages`, `set_page_background`, `set_canvas_thumbnail`.
+- Destructive operations such as `delete_canvas`, page deletion, or moving a canvas require explicit Operator approval in the thread.
+- `get_canvas` returns layout, frame summaries, components, tokens, fonts, guidelines, and notes, not full Frame HTML; use `get_frame` for HTML.
 
-## Frame 与 Artboard
+## Frames and artboards
 
-1. `create_frame` 创建 Frame；通常先建空 Frame 再流式写入，并保存返回的 Frame ID。
-2. 用 `append_frame_html` 按文档顺序发送完整 HTML/CSS 章节，通常每块约 1–4 KB；首块 `start=true`，末块 `done=true`。整份替换或不适合流式时才用 `set_frame_html`。
-3. 小改优先 `edit_frame_html`，查找必须精确匹配且只匹配一次；大改前先 `get_frame`。
-4. 用 `update_frame` 重命名、移动、缩放、旋转、锁定或切换页面。
-5. **每次写入必验：** 调用 `get_frame_screenshot` 查看渲染图，并用 `inspect_frame` 检查调色板、字体、元素盒模型和问题；修复后重新检查。
-6. 用 `list_frame_versions` / `restore_frame_version` 审查或恢复；只在满足 ready-for-dev 标准时 `set_frame_approval`。
-7. `delete_frame` 必须获得明确批准；不得删除他人的 Frame。
+1. `create_frame` creates a frame; usually create an empty frame to stream into and save the returned Frame ID.
+2. Stream `append_frame_html` in document order, one complete HTML/CSS section per call, usually about 1–4 KB; set `start=true` on the first chunk and `done=true` on the last. Use `set_frame_html` for a one-shot replacement or when streaming is unsuitable.
+3. Prefer `edit_frame_html` for exact small changes; the find string must match once. Read `get_frame` before major edits.
+4. Use `update_frame` to rename, move, resize, rotate, lock, or move a frame to another page.
+5. **Verify every write:** call `get_frame_screenshot` and inspect the rendered image; call `inspect_frame` for palette, fonts, element boxes, and problems; fix and recheck.
+6. Use `list_frame_versions` / `restore_frame_version` for history; call `set_frame_approval` only when the frame meets the ready-for-dev criteria.
+7. `delete_frame` requires explicit approval; never delete another owner's frame.
 
-### Frame 制作规则
+### Frame craft rules
 
-- 输出完整、响应式的 HTML 文档，CSS 内联或置于文档内；遵守画布 Guideline 并使用 `var(--token-name)`。
-- 画布存在组件库时使用 `<doop-use>` 实例，不随意分离实例。
-- Frame HTML 禁止 Base64 嵌入；先 `upload_asset`，再引用返回的 `/a/...` URL。`/a/` 是公开资源，上传前确认数据分类。
-- 保持可访问性：语义结构、对比度、键盘焦点、清晰标签、响应式行为。
-- 复用现有 Token、组件和 Guideline，避免无必要复杂度。
-- **公开边界：** 每个 Frame 都有免认证 `/i/<frameId>.png|jpg` 实时图片；PNG/JPG 导出返回同类公开 URL。不得称为私有，也不得把敏感设计放到公开可达入口。
+- Produce complete, responsive HTML documents with inline CSS; obey canvas guidelines and use `var(--token-name)`.
+- Use `<doop-use>` component instances where a library exists; do not detach instances casually.
+- No base64 in Frame HTML; upload with `upload_asset` and reference the returned `/a/...` URL. `/a/` is public — confirm data classification first.
+- Preserve accessibility: semantic structure, readable contrast, keyboard focus, meaningful labels, responsive behavior.
+- Reuse existing tokens, components, and guidelines; avoid unnecessary complexity.
+- **Public boundary:** every Frame has an unauthenticated live image at `/i/<frameId>.png|jpg`; PNG/JPG exports return the same class of public URL. Never call these private or place sensitive designs on a publicly reachable Doop entry.
 
-## 组件与组件库
+## Components and libraries
 
-编辑前读取 `list_components`、`get_component`、`get_component_preview`。新组件可用 `create_component` / `create_components`；修改主组件用 `update_component`；实例用 `insert_instance` / `update_instances`；跨画布复用时用 `import_component` / `sync_component` / `publish_library`。删除、撤回或全库强推（`delete_component`、`publish_library` 撤回、`update_library_everywhere`）必须明确批准。
+Read `list_components`, `get_component`, and `get_component_preview` before editing. Use `create_component`/`create_components` for new components, `update_component` for the main, `insert_instance`/`update_instances` for instances, and `import_component`/`sync_component`/`publish_library` for reuse. Deletion, withdrawal, or library-wide pushes (`delete_component`, `publish_library` withdrawal, `update_library_everywhere`) require explicit approval.
 
-Doop 组件系统正在重构。操作前以 `get_guide({ topic: "components" })` 和实际 Schema 为准；工具缺失或语义变化时报告版本缺口，不编造调用。仓库代码组件与 Storybook 标准仍遵循 `component-standards`，不要把 Doop 组件库等同于代码组件实现。
+Doop's component system is being re-architected. Check `get_guide({ topic: "components" })` and the live schema; report version gaps instead of inventing calls. Code components and Storybook still follow `component-standards`; Doop's component library is not the code implementation.
 
-## Guideline、Decision 与设计记忆
+## Guidelines, decisions, and design memory
 
-- 设计前读取 `list_guidelines`、`get_guidelines`；这些是画布约束。
-- 只有任务明确授权时才 `set_guidelines`；空字符串会删除规范，不得误用。
-- 重要设计选择、人工要求的风格变化及原因写入 `save_decision`；一次调用一个主题，不保存普通文案错字。
+- Read `list_guidelines` and `get_guidelines` before designing; they constrain the canvas.
+- Change guidelines with `set_guidelines` only when authorized; an empty string deletes a guide.
+- Record consequential choices and reasons with `save_decision`, one topic per call; do not store typo fixes.
 
-## 评审评论与人工反馈
+## Review comments and human feedback
 
-- 用 `get_comments` 读取线程、锚点、回复、解决状态。
-- 处理反馈时用 `get_feedback` 认领开放请求；写入类工具也可能携带待处理反馈，先处理与本次任务相关的反馈。
-- 修改并验证后用 `reply_to_comment` 回复，再 `resolve_comment`；不得解决未修复或不相关线程。
-- 人工反馈在授权范围内可覆盖“不要动他人 Frame”的常规礼仪。
+- Read threads, anchors, replies, and resolution with `get_comments`.
+- Handle feedback by claiming open requests with `get_feedback`; mutating tools may carry pending feedback too, so address what belongs to the task.
+- Reply with `reply_to_comment` after verifying the change; call `resolve_comment` only after verification. Never resolve unfixed or unrelated threads.
+- Human feedback overrides the usual “don't touch others' frames” etiquette within the authorized task.
 
-## 原型、导出与交付
+## Prototypes, exports, and handoff
 
-- 用 `get_prototype` / `set_prototype_start` 检查或设置原型起点，报告缺失目标 Frame。
-- `export_frame(format="pdf")` 返回内嵌 PDF 文件；`png`/`jpg` 返回**免认证公开 URL**；`export_layer` 图片同样公开。
-- 只有任务明确允许公开或数据分类允许时才生成/分享 PNG/JPG 导出链接。无法满足“仅团队可访问”时明确报告限制，不虚假承诺。
-- 交付报告包括 Canvas ID、Frame ID/名称、批准状态、截图/内嵌 PDF/获批导出证据、Token 变更、未决决策和验收标准逐项状态；不修改目标应用仓库。
+- Check or set a page's prototype start with `get_prototype`/`set_prototype_start`; report missing target frames.
+- `export_frame(format="pdf")` returns an embedded PDF file; `png`/`jpg` return **unauthenticated public URLs**; `export_layer` images are public too.
+- Create or share PNG/JPG links only when the task allows publication or data classification permits it. If private access is required, report the limitation; never fake privacy.
+- Reports include Canvas ID, Frame ID/name, approval state, screenshot/embedded PDF/approved export evidence, token changes, open decisions, and per-criterion status. Do not edit the target application repository here.
 
-## 素材、图片与网页调研
+## Assets, images, and web research
 
-- 搜索工具：`search_images`、`search_icons`、`search_logos`、`list_backgrounds`、`search_inspiration`；检查结果与许可证。
-- `generate_image`、`upload_asset`、`upload_font`、`import_webpage`、Webhook 可能调用第三方、产生费用或形成公开资源；仅在批准范围内使用，不暴露密钥或隐私素材。
-- `view_website` 只读；`import_webpage` 创建可编辑 Frame，执行前确认 URL、版权与批准范围。
+- Search with `search_images`, `search_icons`, `search_logos`, `list_backgrounds`, and `search_inspiration`; inspect results and licenses.
+- `generate_image`, `upload_asset`, `upload_font`, `import_webpage`, and webhooks may reach third parties, cost money, or create public assets; use only within approved scope and never expose secrets or sensitive assets.
+- `view_website` is read-only; `import_webpage` creates editable Frames after confirming URL, copyright, and approval.
 
-## 错误、冲突与限流
+## Errors, conflicts, and rate limits
 
-| 情况 | 处理 |
+| Condition | Action |
 |---|---|
-| 401 / Token 无效 | 停止并报告 Doop Key 缺失或撤销；不得换其他 Key 重试 |
-| 403 / forbidden / banned | 停止并报告所需账号或画布权限 |
-| 409 / 版本冲突 | 重新 `get_frame` 或 `list_frame_versions`，协调后再写；不盲目强覆盖 |
-| 422 / Base64 被拒 | 改用 `upload_asset` 并引用返回 URL，确认数据分类 |
-| 429 / 限流 | 按返回要求等待；安全时重试一次，仍限流则报告阻塞 |
-| 413 / HTML 超限 | 精简或拆分文档；不得用 Base64 压缩塞入 HTML |
-| 工作预算触发 / 事务回滚 | 用 `get_frame`/`get_canvas` 核实已落地状态，报告部分完成 |
-| 工具缺失或改名 | 按实时 `get_guide` 处理并报告版本差异；不发明调用 |
+| 401 / invalid token | Stop; report missing or revoked Doop key. Do not retry with another key |
+| 403 / forbidden / banned | Stop; report required account or canvas permission |
+| 409 / version conflict | Re-read `get_frame` or `list_frame_versions`; reconcile, never force-overwrite |
+| 422 / base64 refused | Use `upload_asset` and its URL; confirm data classification |
+| 429 / rate limited | Wait as instructed; retry once if safe, otherwise report Blocked |
+| 413 / HTML too large | Reduce or split the document; never compress data as base64 in HTML |
+| Work-budget rollback | Check landed state with `get_frame`/`get_canvas`; report partial completion |
+| Missing/renamed tool | Follow live `get_guide`; report the version gap; never invent calls |
 
-## 完成检查表
+## Completion checklist
 
-- [ ] 目标 Canvas 与 Frame ID 已核实
-- [ ] 已先调用 `get_guide`，并读取相关 Guideline、Token、评论
-- [ ] 使用 `agent_name="doop"` 与 `set_status`
-- [ ] 用 `get_frame_screenshot` 和 `inspect_frame` 验证变更
-- [ ] 按需更新 Token、Guideline、Decision
-- [ ] Frame HTML 无 Base64 文件；素材通过 `upload_asset`
-- [ ] 评论/反馈已处理，只有验证后解决
-- [ ] 报告包含 Canvas/Frame ID、截图/内嵌 PDF/获批导出证据；未打印密钥；未把公开 URL 错报为私有
+- [ ] Target Canvas and Frame IDs verified
+- [ ] `get_guide` called first; guidelines, tokens, and comments read
+- [ ] Stable `agent_name` and `set_status` used
+- [ ] Screenshot and `inspect_frame` verification completed
+- [ ] Tokens, guidelines, and decisions updated when required
+- [ ] No base64 in Frame HTML; assets via `upload_asset`
+- [ ] Comments/feedback handled and resolved only after verification
+- [ ] Report includes Canvas/Frame IDs and screenshot/embedded PDF/approved export proof; no secrets; no public URL called private
