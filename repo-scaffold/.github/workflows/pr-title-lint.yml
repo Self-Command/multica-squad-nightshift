@@ -25,4 +25,5 @@ jobs:
             build
             ci
             chore
+            style
             revert
