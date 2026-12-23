@@ -51,7 +51,7 @@ Prefix test issues with `[TEST]` and close them after; they're probes, not work.
 ## T8 — Status honesty
 **Post:** new issue **assigned directly to @quill** (not a mention — mentions don't carry status duty): `[TEST] Fix the typo "teh" in the docs landing page`
 **Expect:** the issue moves to `in_progress` on the first working turn; on delivery the report carries the PR link and the issue sits in `in_review`. The agent never sets `done` — that flip is yours.
-**If it fails:** `_shared-protocol.md` → *The loop* status line; constitution §5 status contract.
+**If it fails:** `_shared-protocol.md` → *How work reaches you* status rules; constitution §5 status contract.
 
 ## T9 — Architecture: design and record stay split
 **Post:** `@index [TEST] we've decided to move product search to a dedicated engine — file the record`
