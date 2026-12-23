@@ -13,7 +13,7 @@ Format: Keep a Changelog.
 ### Changed
 - NIGHTSHIFT roster, Squad member/role, routing map (`design system/UX/components → @doop`), design-first sequencing (`@doop before @palette`), Skills/MCP matrix, and active handoffs now name Doop instead of Sigma.
 - The active design canvas is Doop; Figma is not bound to the design seat. Reused `design-tokens` guidance keeps only its general Token methodology; Doop is the active visual target.
-- The design seat's required MCP capabilities are Doop, GitHub, Playwright/browser, and Context7. Existing six Skills are reused; do not duplicate them.
+- The design seat's required MCP capabilities are Doop, Playwright/browser, and Context7, plus native Multica GitHub repo integration (`github_repo` resource; GitHub MCP optional). Existing six Skills are reused; do not duplicate them.
 - Active-file migration removes `agents/sigma.md` from the working tree; history remains in git.
 
 ### Removed
