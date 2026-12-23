@@ -2,7 +2,7 @@
 
 Multica Autopilots turn the squad's recurring hygiene into scheduled work: cron in, triaged issue out, nothing depending on the Operator remembering. Six earn their keep from day one — five on schedules, one on a webhook. (Multica agents have no idle time — they run only when triggered — so any "when idle" duty in an agent file needs a schedule here to actually exist.)
 
-Each block is paste-ready: **Autopilot → New** (or `multica autopilot --help`), assignee as listed, **Execution mode: Create issue** for all five — the work should live where the squad works: reviewable, commentable, on the record. Create-issue mode also queues gracefully when a runtime is offline instead of skipping the run. Add yourself as **subscriber** wherever you want the ping.
+Each block is paste-ready: **Autopilot → New** (or `multica autopilot --help`), assignee as listed, **Execution mode: Create issue** for all six — the work should live where the squad works: reviewable, commentable, on the record. Create-issue mode also queues gracefully when a runtime is offline instead of skipping the run. Add yourself as **subscriber** wherever you want the ping.
 
 Ground rules:
 
